@@ -16,11 +16,11 @@
             <div class="row g-3">
               <div class="col-md-6">
                 <label class="form-label" for="registry_code">Numero registre</label>
-                <input class="form-control" id="registry_code" type="text" value="{% if is_edit %}{{ entry.registry_code }}{% else %}Automatic{% endif %}" disabled>
+                <input class="form-control" id="registry_code" type="text" value="{% if is_edit %}{{ entry.registry_code }}{% else %}{{ preview_registry_code }}{% endif %}" readonly>
               </div>
               <div class="col-md-6">
                 <label class="form-label" for="date">Data</label>
-                <input class="form-control" id="date" type="text" value="{% if is_edit %}{{ entry.date.strftime('%d/%m/%Y') }}{% else %}Automatica{% endif %}" disabled>
+                <input class="form-control" id="date" type="text" value="{% if is_edit %}{{ entry.date.strftime('%d/%m/%Y') }}{% else %}{{ preview_date.strftime('%d/%m/%Y') }}{% endif %}" readonly>
               </div>
               <div class="col-12">
                 <label class="form-label" for="sender">Remitent</label>

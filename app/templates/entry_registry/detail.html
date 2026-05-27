@@ -32,7 +32,7 @@
     </div>
   </div>
 
-  <form class="mt-4" method="post" action="{{ url_for('main.entry_registry_delete', entry_id=entry.id) }}">
+  <form class="mt-4" method="post" action="{{ url_for('main.entry_registry_delete', entry_id=entry.id) }}" onsubmit="return confirm('Segur que vols eliminar el registre {{ entry.registry_code }}? Aquesta accio no es pot desfer.');">
     <button class="btn btn-outline-danger" type="submit">Eliminar registre</button>
   </form>
 {% endblock %}

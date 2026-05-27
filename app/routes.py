@@ -29,6 +29,7 @@ def entry_registry_index():
 def entry_registry_create():
     form_data = {"sender": "", "reason": ""}
     errors = {}
+    preview_registry_code, preview_date = _get_entry_registry_preview()
 
     if request.method == "POST":
         form_data, errors = _validate_entry_registry_form(request.form)
@@ -55,6 +56,8 @@ def entry_registry_create():
         errors=errors,
         form_data=form_data,
         is_edit=False,
+        preview_date=preview_date,
+        preview_registry_code=preview_registry_code,
     )
 
 
@@ -152,3 +155,12 @@ def _assign_next_entry_registry_number(entry):
     entry.year = year
     entry.number = number
     entry.registry_code = f"{number}/{year:02d}"
+
+
+def _get_entry_registry_preview():
+    today = date.today()
+    year = today.year % 100
+    counter = db.session.get(EntryRegistryCounter, year)
+    next_number = 1 if counter is None else counter.current_number + 1
+
+    return f"{next_number}/{year:02d}", today
