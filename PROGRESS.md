@@ -41,6 +41,7 @@ L'aplicacio Flask ja te el registre d'entrada funcional amb CRUD, numeracio anua
 - Impressio del detall d'un registre.
 - Proteccio CSRF activada als formularis.
 - Indexos afegits per data, estat i remitent.
+- Validacions suaus afegides per remitent, motiu, motiu d'anul.lacio i rang de dates.
 - Visualitzacio de data de creacio, modificacio i anul.lacio al detall.
 - Configuracio de tests amb SQLite en memoria.
 - Tests basics afegits a `tests/test_entry_registry.py`.

@@ -15,6 +15,12 @@ from app.models import EntryRegistry, EntryRegistryCounter, utc_now
 
 
 PER_PAGE = 25
+MIN_SENDER_LENGTH = 2
+MAX_SENDER_LENGTH = 255
+MIN_REASON_LENGTH = 3
+MAX_REASON_LENGTH = 2000
+MIN_CANCELLATION_REASON_LENGTH = 3
+MAX_CANCELLATION_REASON_LENGTH = 1000
 
 
 entry_registry_bp = Blueprint(
@@ -179,6 +185,7 @@ def create():
         errors=errors,
         form_data=form_data,
         is_edit=False,
+        max_reason_length=MAX_REASON_LENGTH,
         preview_date=preview_date,
         preview_registry_code=preview_registry_code,
     )
@@ -187,7 +194,11 @@ def create():
 @entry_registry_bp.get("/<int:entry_id>")
 def detail(entry_id):
     entry = db.get_or_404(EntryRegistry, entry_id)
-    return render_template("entry_registry/detail.html", entry=entry)
+    return render_template(
+        "entry_registry/detail.html",
+        entry=entry,
+        max_cancellation_reason_length=MAX_CANCELLATION_REASON_LENGTH,
+    )
 
 
 @entry_registry_bp.route("/<int:entry_id>/editar", methods=["GET", "POST"])
@@ -227,6 +238,7 @@ def edit(entry_id):
         errors=errors,
         form_data=form_data,
         is_edit=True,
+        max_reason_length=MAX_REASON_LENGTH,
     )
 
 
@@ -239,8 +251,9 @@ def cancel(entry_id):
         flash(f"El registre {entry.registry_code} ja estava anul.lat.", "warning")
         return redirect(url_for("entry_registry.detail", entry_id=entry.id))
 
-    if not cancellation_reason:
-        flash("Cal indicar el motiu de l'anul.lacio.", "danger")
+    validation_error = _validate_cancellation_reason(cancellation_reason)
+    if validation_error:
+        flash(validation_error, "danger")
         return redirect(url_for("entry_registry.detail", entry_id=entry.id))
 
     entry.is_cancelled = True
@@ -282,6 +295,15 @@ def _get_entry_registry_filters(args):
         else:
             filters[f"{field}_date"] = None
 
+    if (
+        filters["date_from_date"]
+        and filters["date_to_date"]
+        and filters["date_from_date"] > filters["date_to_date"]
+    ):
+        errors["date_from"] = "La data inicial no pot ser posterior a la data final."
+        filters["date_from_date"] = None
+        filters["date_to_date"] = None
+
     return filters, errors
 
 
@@ -321,12 +343,29 @@ def _validate_entry_registry_form(form):
 
     if not form_data["sender"]:
         errors["sender"] = "El remitent es obligatori."
-    elif len(form_data["sender"]) > 255:
-        errors["sender"] = "El remitent no pot superar els 255 caracters."
+    elif len(form_data["sender"]) < MIN_SENDER_LENGTH:
+        errors["sender"] = f"El remitent ha de tenir com a minim {MIN_SENDER_LENGTH} caracters."
+    elif len(form_data["sender"]) > MAX_SENDER_LENGTH:
+        errors["sender"] = f"El remitent no pot superar els {MAX_SENDER_LENGTH} caracters."
     if not form_data["reason"]:
         errors["reason"] = "El motiu es obligatori."
+    elif len(form_data["reason"]) < MIN_REASON_LENGTH:
+        errors["reason"] = f"El motiu ha de tenir com a minim {MIN_REASON_LENGTH} caracters."
+    elif len(form_data["reason"]) > MAX_REASON_LENGTH:
+        errors["reason"] = f"El motiu no pot superar els {MAX_REASON_LENGTH} caracters."
 
     return form_data, errors
+
+
+def _validate_cancellation_reason(cancellation_reason):
+    if not cancellation_reason:
+        return "Cal indicar el motiu de l'anul.lacio."
+    if len(cancellation_reason) < MIN_CANCELLATION_REASON_LENGTH:
+        return f"El motiu de l'anul.lacio ha de tenir com a minim {MIN_CANCELLATION_REASON_LENGTH} caracters."
+    if len(cancellation_reason) > MAX_CANCELLATION_REASON_LENGTH:
+        return f"El motiu de l'anul.lacio no pot superar els {MAX_CANCELLATION_REASON_LENGTH} caracters."
+
+    return None
 
 
 def _assign_next_entry_registry_number(entry):

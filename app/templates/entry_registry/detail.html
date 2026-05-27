@@ -107,7 +107,7 @@
     <div class="modal fade" id="cancelEntryModal" tabindex="-1" aria-labelledby="cancelEntryModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-          <form method="post" action="{{ url_for('entry_registry.cancel', entry_id=entry.id) }}">
+          <form id="cancelEntryForm" method="post" action="{{ url_for('entry_registry.cancel', entry_id=entry.id) }}" novalidate>
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="modal-header">
               <h2 class="modal-title fs-5" id="cancelEntryModalLabel">Anul.lar registre {{ entry.registry_code }}</h2>
@@ -117,7 +117,8 @@
               <p class="text-secondary">Aquesta accio no eliminara el registre, pero quedara marcat com anul.lat i el numero no es reutilitzara.</p>
               <div>
                 <label class="form-label" for="cancellation_reason">Motiu de l'anul.lacio</label>
-                <textarea class="form-control" id="cancellation_reason" name="cancellation_reason" rows="4" required></textarea>
+                <textarea class="form-control" id="cancellation_reason" name="cancellation_reason" rows="4" maxlength="{{ max_cancellation_reason_length }}" aria-describedby="cancellationReasonFeedback"></textarea>
+                <div class="invalid-feedback" id="cancellationReasonFeedback">El motiu de l'anul.lacio ha de tenir entre 3 i {{ max_cancellation_reason_length }} caracters.</div>
               </div>
             </div>
             <div class="modal-footer">
@@ -129,4 +130,23 @@
       </div>
     </div>
   {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    const cancelEntryForm = document.getElementById("cancelEntryForm");
+    if (cancelEntryForm) {
+      const cancellationReason = document.getElementById("cancellation_reason");
+      cancelEntryForm.addEventListener("submit", (event) => {
+        const length = cancellationReason.value.trim().length;
+        const isValid = length >= 3 && length <= {{ max_cancellation_reason_length }};
+        cancellationReason.classList.toggle("is-invalid", !isValid);
+
+        if (!isValid) {
+          event.preventDefault();
+          cancellationReason.focus();
+        }
+      });
+    }
+  </script>
 {% endblock %}

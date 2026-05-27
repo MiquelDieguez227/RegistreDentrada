@@ -23,6 +23,11 @@ http://127.0.0.1:5000
 
 El numero de registre es genera automaticament i no es pot modificar manualment.
 
+Validacions principals:
+
+- `Remitent`: minim 2 caracters i maxim 255.
+- `Motiu`: minim 3 caracters i maxim 2000.
+
 ## Numeracio
 
 El format actual es:
@@ -62,6 +67,8 @@ Els estats disponibles son:
 
 Per treure filtres, fer clic a `Netejar`.
 
+Si s'utilitza rang de dates, la data inicial no pot ser posterior a la data final.
+
 ## Veure detall
 
 Al llistat, fer clic a `Veure`.
@@ -98,6 +105,8 @@ Els registres no s'eliminen definitivament. S'anul.len.
 2. Fer clic a `Anul.lar registre`.
 3. Escriure el motiu de l'anul.lacio.
 4. Confirmar l'anul.lacio al modal.
+
+El motiu d'anul.lacio ha de tenir entre 3 i 1000 caracters.
 
 Quan un registre queda anul.lat:
 

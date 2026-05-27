@@ -56,6 +56,37 @@ def test_new_entry_form_previews_next_number_and_today(client, app):
     assert today.encode() in response.data
     assert b"readonly" in response.data
     assert b"csrf_token" in response.data
+    assert b"novalidate" in response.data
+    assert b'maxlength="2000"' in response.data
+
+
+def test_create_entry_validates_sender_and_reason_lengths(client, app):
+    response = client.post(
+        "/registres/entrada/nou",
+        data={"sender": "A", "reason": "Motiu valid"},
+    )
+
+    assert response.status_code == 200
+    assert b"El remitent ha de tenir com a minim 2 caracters." in response.data
+
+    response = client.post(
+        "/registres/entrada/nou",
+        data={"sender": "Ajuntament", "reason": "ab"},
+    )
+
+    assert response.status_code == 200
+    assert b"El motiu ha de tenir com a minim 3 caracters." in response.data
+
+    response = client.post(
+        "/registres/entrada/nou",
+        data={"sender": "Ajuntament", "reason": "a" * 2001},
+    )
+
+    assert response.status_code == 200
+    assert b"El motiu no pot superar els 2000 caracters." in response.data
+
+    with app.app_context():
+        assert EntryRegistry.query.count() == 0
 
 
 def test_edit_entry_keeps_registry_number_and_date(client, app):
@@ -131,6 +162,9 @@ def test_detail_page_has_print_button_and_cancellation_modal(client, app):
     assert b"window.print()" in response.data
     assert b"cancelEntryModal" in response.data
     assert b"csrf_token" in response.data
+    assert b"cancelEntryForm" in response.data
+    assert b"cancellationReasonFeedback" in response.data
+    assert b'maxlength="1000"' in response.data
     assert b"data-bs-toggle=\"modal\"" in response.data
     assert b"Segur que vols" not in response.data
 
@@ -160,6 +194,20 @@ def test_filters_by_registry_code_sender_reason_and_date(client, app):
     assert b"Consell" in response.data
     assert b"Ajuntament" not in response.data
 
+
+def test_filter_dates_validate_start_before_end(client):
+    today = date.today()
+    yesterday = today - timedelta(days=1)
+
+    create_entry(client, "Ajuntament", "Obres carrer Major")
+    create_entry(client, "Consell", "Subvencio cultura")
+
+    response = client.get(f"/registres/entrada?date_from={today.isoformat()}&date_to={yesterday.isoformat()}")
+
+    assert response.status_code == 200
+    assert b"La data inicial no pot ser posterior a la data final." in response.data
+    assert b"Ajuntament" in response.data
+    assert b"Consell" in response.data
 
 def test_registry_index_is_paginated(client):
     for number in range(1, 27):
@@ -251,3 +299,32 @@ def test_cancelled_entry_cannot_be_edited(client, app):
     with app.app_context():
         entry = db.session.get(EntryRegistry, entry_id)
         assert entry.sender == "Ajuntament"
+
+
+def test_cancel_entry_validates_cancellation_reason_length(client, app):
+    create_entry(client, "Ajuntament", "Motiu")
+
+    with app.app_context():
+        entry_id = EntryRegistry.query.one().id
+
+    response = client.post(
+        f"/registres/entrada/{entry_id}/anular",
+        data={"cancellation_reason": "ab"},
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"minim 3 caracters." in response.data
+
+    response = client.post(
+        f"/registres/entrada/{entry_id}/anular",
+        data={"cancellation_reason": "a" * 1001},
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"no pot superar els 1000 caracters." in response.data
+
+    with app.app_context():
+        entry = db.session.get(EntryRegistry, entry_id)
+        assert entry.is_cancelled is False
