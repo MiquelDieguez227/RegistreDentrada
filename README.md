@@ -2,102 +2,58 @@
 
 Aplicacio web Flask per gestionar registres d'entrada i, mes endavant, registres de sortida.
 
+## Estat
+
+El registre d'entrada ja inclou:
+
+- Alta, llistat, detall i edicio.
+- Numeracio anual automatica i segura amb PostgreSQL.
+- Cerca, filtres i paginacio.
+- Anul.lacio amb motiu en lloc d'eliminacio definitiva.
+- Exportacio Excel.
+- Impressio del detall.
+- Proteccio CSRF.
+- Tests automatitzats.
+
+El registre de sortida encara esta pendent d'implementacio funcional.
+
 ## Stack
 
 - Python + Flask
 - SQLAlchemy + Flask-Migrate
 - PostgreSQL amb Docker Compose
 - Jinja templates + Bootstrap
-- Pytest per tests automatitzats
+- Pytest
 
-## Posada en marxa local
-
-Guia completa per preparar un PC nou: [`docs/CONFIGURACIÓ.md`](docs/CONFIGURACIÓ.md).
-
-1. Crear entorn virtual:
+## Posada En Marxa Rapida
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-2. Instal.lar dependencies:
-
-```powershell
 pip install -r requirements.txt
-```
-
-3. Crear fitxer d'entorn:
-
-```powershell
 Copy-Item .env.example .env
-```
-
-4. Quan Docker estigui instal.lat, aixecar PostgreSQL:
-
-```powershell
 docker compose up -d
-```
-
-5. Aplicar migracions si es una base de dades nova:
-
-```powershell
 flask db upgrade
-```
-
-6. Executar Flask:
-
-```powershell
 flask run
 ```
 
-## Tests
+Obrir:
 
-Executar la suite automatitzada:
+```text
+http://127.0.0.1:5000
+```
+
+## Tests
 
 ```powershell
 pytest
 ```
 
-Els tests fan servir SQLite en memoria i no necessiten PostgreSQL.
+## Documentacio
 
-## Estructura
-
-```text
-app/
-  entry_registry/
-    routes.py
-  main/
-    routes.py
-  output_registry/
-    routes.py
-  templates/
-  static/
-  __init__.py
-  extensions.py
-  models.py
-tests/
-  conftest.py
-  test_entry_registry.py
-```
-
-## Estat actual
-
-- Estructura base Flask creada.
-- Pagina inicial amb opcions `Registre Entrada` i `Registre Sortida`.
-- CRUD inicial de registre d'entrada implementat a nivell de rutes i plantilles.
-- Cerca, filtres i paginacio al llistat de registre d'entrada.
-- Anul.lacio de registres amb motiu en lloc d'eliminacio definitiva.
-- Modal Bootstrap per confirmar anul.lacions.
-- Exportacio CSV del llistat respectant els filtres aplicats.
-- Exportacio Excel `.xlsx` amb columnes formatades.
-- Impressio del detall d'un registre.
-- Proteccio CSRF als formularis.
-- Indexos de base de dades per millorar filtres i llistats.
-- Detall del registre amb data de creacio, modificacio i anul.lacio si aplica.
-- Pantalla placeholder de registre de sortida.
-- Models `EntryRegistry` i `EntryRegistryCounter` preparats.
-- Rutes separades en blueprints per domini.
-- Tests basics del registre d'entrada afegits.
-
-El seguent pas es validar manualment filtres, paginacio, exportacions, impressio i anul.lacio al navegador.
+- [Configuracio i posada en marxa](docs/CONFIGURACIÓ.md)
+- [Guia d'usuari](docs/USUARI.md)
+- [Guia de desenvolupament](docs/DESENVOLUPAMENT.md)
+- [Decisions del projecte](docs/DECISIONS.md)
+- [Pla d'implementacio](IMPLEMENTATION_PLAN.md)
+- [Progres actual](PROGRESS.md)
