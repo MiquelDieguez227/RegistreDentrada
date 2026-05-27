@@ -48,8 +48,10 @@
         <dt class="col-sm-3">Creat</dt>
         <dd class="col-sm-9">{{ entry.created_at.strftime('%d/%m/%Y %H:%M') }}</dd>
 
-        <dt class="col-sm-3">Modificat</dt>
-        <dd class="col-sm-9">{{ entry.updated_at.strftime('%d/%m/%Y %H:%M') }}</dd>
+        {% if entry.updated_at %}
+          <dt class="col-sm-3">Modificat</dt>
+          <dd class="col-sm-9">{{ entry.updated_at.strftime('%d/%m/%Y %H:%M') }}</dd>
+        {% endif %}
 
         {% if entry.is_cancelled %}
           <dt class="col-sm-3">Anul.lat</dt>

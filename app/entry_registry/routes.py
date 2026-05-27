@@ -99,8 +99,11 @@ def edit(entry_id):
     if request.method == "POST":
         form_data, errors = _validate_entry_registry_form(request.form)
         if not errors:
+            has_changes = entry.sender != form_data["sender"] or entry.reason != form_data["reason"]
             entry.sender = form_data["sender"]
             entry.reason = form_data["reason"]
+            if has_changes:
+                entry.updated_at = utc_now()
 
             try:
                 db.session.commit()
@@ -108,7 +111,10 @@ def edit(entry_id):
                 db.session.rollback()
                 flash("No s'han pogut guardar els canvis. Torna-ho a provar.", "danger")
             else:
-                flash(f"Registre {entry.registry_code} actualitzat correctament.", "success")
+                if has_changes:
+                    flash(f"Registre {entry.registry_code} actualitzat correctament.", "success")
+                else:
+                    flash("No s'han detectat canvis al registre.", "info")
                 return redirect(url_for("entry_registry.detail", entry_id=entry.id))
 
     return render_template(

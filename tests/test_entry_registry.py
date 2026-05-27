@@ -30,6 +30,7 @@ def test_create_entry_assigns_sequential_registry_numbers(client, app):
 
     assert first_response.status_code == 200
     assert second_response.status_code == 200
+    assert b"Modificat" not in first_response.data
 
     with app.app_context():
         entries = EntryRegistry.query.order_by(EntryRegistry.number).all()
@@ -81,6 +82,7 @@ def test_edit_entry_keeps_registry_number_and_date(client, app):
         assert entry.date == original_date
         assert entry.sender == "Ajuntament editat"
         assert entry.reason == "Motiu editat"
+        assert entry.updated_at is not None
 
 
 def test_cancel_entry_keeps_registry_and_hides_it_from_default_list(client, app):
