@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Registre {{ entry.registry_code }}{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+    <div>
+      <p class="text-uppercase text-secondary fw-semibold small mb-2">Registre Entrada</p>
+      <h1 class="h2 fw-bold mb-0">Registre {{ entry.registry_code }}</h1>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary" href="{{ url_for('main.entry_registry_index') }}">Tornar</a>
+      <a class="btn btn-primary" href="{{ url_for('main.entry_registry_edit', entry_id=entry.id) }}">Editar</a>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Numero registre</dt>
+        <dd class="col-sm-9 fw-semibold">{{ entry.registry_code }}</dd>
+
+        <dt class="col-sm-3">Data</dt>
+        <dd class="col-sm-9">{{ entry.date.strftime('%d/%m/%Y') }}</dd>
+
+        <dt class="col-sm-3">Remitent</dt>
+        <dd class="col-sm-9">{{ entry.sender }}</dd>
+
+        <dt class="col-sm-3">Motiu</dt>
+        <dd class="col-sm-9 mb-0">{{ entry.reason }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <form class="mt-4" method="post" action="{{ url_for('main.entry_registry_delete', entry_id=entry.id) }}">
+    <button class="btn btn-outline-danger" type="submit">Eliminar registre</button>
+  </form>
+{% endblock %}

@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: registre_entrada_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: registre_entrada
+      POSTGRES_USER: registre
+      POSTGRES_PASSWORD: registre
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

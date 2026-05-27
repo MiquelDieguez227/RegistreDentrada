@@ -1,0 +1,25 @@
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: #f6f8fb;
+}
+
+.app-shell {
+  min-height: 100vh;
+}
+
+.choice-card {
+  border: 1px solid #d9e0ea;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.choice-card:hover {
+  box-shadow: 0 0.75rem 2rem rgba(15, 23, 42, 0.08);
+  transform: translateY(-2px);
+}
+
+.entry-reason-cell {
+  max-width: 24rem;
+}

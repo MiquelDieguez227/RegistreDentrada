@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Editar{% else %}Nou{% endif %} Registre Entrada{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="mb-4">
+        <p class="text-uppercase text-secondary fw-semibold small mb-2">Registre Entrada</p>
+        <h1 class="h2 fw-bold mb-0">{% if is_edit %}Editar registre d'entrada{% else %}Nou registre d'entrada{% endif %}</h1>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <form method="post">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="registry_code">Numero registre</label>
+                <input class="form-control" id="registry_code" type="text" value="{% if is_edit %}{{ entry.registry_code }}{% else %}Automatic{% endif %}" disabled>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="date">Data</label>
+                <input class="form-control" id="date" type="text" value="{% if is_edit %}{{ entry.date.strftime('%d/%m/%Y') }}{% else %}Automatica{% endif %}" disabled>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="sender">Remitent</label>
+                <input class="form-control{% if errors.get('sender') %} is-invalid{% endif %}" id="sender" name="sender" type="text" value="{{ form_data.sender }}" maxlength="255" required>
+                {% if errors.get('sender') %}
+                  <div class="invalid-feedback">{{ errors.sender }}</div>
+                {% endif %}
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="reason">Motiu</label>
+                <textarea class="form-control{% if errors.get('reason') %} is-invalid{% endif %}" id="reason" name="reason" rows="5" required>{{ form_data.reason }}</textarea>
+                {% if errors.get('reason') %}
+                  <div class="invalid-feedback">{{ errors.reason }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-4">
+              <a class="btn btn-outline-secondary" href="{% if is_edit %}{{ url_for('main.entry_registry_detail', entry_id=entry.id) }}{% else %}{{ url_for('main.entry_registry_index') }}{% endif %}">Tornar</a>
+              <button class="btn btn-primary" type="submit">Guardar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
