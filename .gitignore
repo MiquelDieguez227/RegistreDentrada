@@ -7,5 +7,3 @@ __pycache__/
 .mypy_cache/
 instance/
 *.db
-IMPLEMENTATION_PLAN.md
-PROGRESS.md
