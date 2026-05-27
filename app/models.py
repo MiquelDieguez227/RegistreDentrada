@@ -1,6 +1,10 @@
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 
 from app.extensions import db
+
+
+def utc_now():
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 class EntryRegistry(db.Model):
@@ -13,12 +17,12 @@ class EntryRegistry(db.Model):
     date = db.Column(db.Date, nullable=False, default=date.today)
     sender = db.Column(db.String(255), nullable=False)
     reason = db.Column(db.Text, nullable=False)
-    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
     updated_at = db.Column(
         db.DateTime,
         nullable=False,
-        default=datetime.utcnow,
-        onupdate=datetime.utcnow,
+        default=utc_now,
+        onupdate=utc_now,
     )
 
     __table_args__ = (
@@ -37,6 +41,6 @@ class EntryRegistryCounter(db.Model):
     updated_at = db.Column(
         db.DateTime,
         nullable=False,
-        default=datetime.utcnow,
-        onupdate=datetime.utcnow,
+        default=utc_now,
+        onupdate=utc_now,
     )

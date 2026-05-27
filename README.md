@@ -8,6 +8,7 @@ Aplicacio web Flask per gestionar registres d'entrada i, mes endavant, registres
 - SQLAlchemy + Flask-Migrate
 - PostgreSQL amb Docker Compose
 - Jinja templates + Bootstrap
+- Pytest per tests automatitzats
 
 ## Posada en marxa local
 
@@ -42,6 +43,36 @@ docker compose up -d
 flask run
 ```
 
+## Tests
+
+Executar la suite automatitzada:
+
+```powershell
+pytest
+```
+
+Els tests fan servir SQLite en memoria i no necessiten PostgreSQL.
+
+## Estructura
+
+```text
+app/
+  entry_registry/
+    routes.py
+  main/
+    routes.py
+  output_registry/
+    routes.py
+  templates/
+  static/
+  __init__.py
+  extensions.py
+  models.py
+tests/
+  conftest.py
+  test_entry_registry.py
+```
+
 ## Estat actual
 
 - Estructura base Flask creada.
@@ -49,5 +80,7 @@ flask run
 - CRUD inicial de registre d'entrada implementat a nivell de rutes i plantilles.
 - Pantalla placeholder de registre de sortida.
 - Models `EntryRegistry` i `EntryRegistryCounter` preparats.
+- Rutes separades en blueprints per domini.
+- Tests basics del registre d'entrada afegits.
 
-El seguent pas es inicialitzar migracions i crear les primeres taules a PostgreSQL quan Python estigui disponible al terminal.
+El seguent pas es validar manualment la refactoritzacio al navegador i continuar amb la funcionalitat que es prioritzi.

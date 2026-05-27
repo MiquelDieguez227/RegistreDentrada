@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from sqlalchemy.dialects.postgresql import insert
@@ -8,16 +8,15 @@ from app.extensions import db
 from app.models import EntryRegistry, EntryRegistryCounter
 
 
-main_bp = Blueprint("main", __name__)
+entry_registry_bp = Blueprint(
+    "entry_registry",
+    __name__,
+    url_prefix="/registres/entrada",
+)
 
 
-@main_bp.get("/")
+@entry_registry_bp.get("")
 def index():
-    return render_template("index.html")
-
-
-@main_bp.get("/registres/entrada")
-def entry_registry_index():
     registries = EntryRegistry.query.order_by(
         EntryRegistry.year.desc(),
         EntryRegistry.number.desc(),
@@ -25,8 +24,8 @@ def entry_registry_index():
     return render_template("entry_registry/index.html", registries=registries)
 
 
-@main_bp.route("/registres/entrada/nou", methods=["GET", "POST"])
-def entry_registry_create():
+@entry_registry_bp.route("/nou", methods=["GET", "POST"])
+def create():
     form_data = {"sender": "", "reason": ""}
     errors = {}
     preview_registry_code, preview_date = _get_entry_registry_preview()
@@ -49,7 +48,7 @@ def entry_registry_create():
                 flash("No s'ha pogut guardar el registre. Torna-ho a provar.", "danger")
             else:
                 flash(f"Registre {entry.registry_code} creat correctament.", "success")
-                return redirect(url_for("main.entry_registry_detail", entry_id=entry.id))
+                return redirect(url_for("entry_registry.detail", entry_id=entry.id))
 
     return render_template(
         "entry_registry/form.html",
@@ -61,15 +60,15 @@ def entry_registry_create():
     )
 
 
-@main_bp.get("/registres/entrada/<int:entry_id>")
-def entry_registry_detail(entry_id):
-    entry = EntryRegistry.query.get_or_404(entry_id)
+@entry_registry_bp.get("/<int:entry_id>")
+def detail(entry_id):
+    entry = db.get_or_404(EntryRegistry, entry_id)
     return render_template("entry_registry/detail.html", entry=entry)
 
 
-@main_bp.route("/registres/entrada/<int:entry_id>/editar", methods=["GET", "POST"])
-def entry_registry_edit(entry_id):
-    entry = EntryRegistry.query.get_or_404(entry_id)
+@entry_registry_bp.route("/<int:entry_id>/editar", methods=["GET", "POST"])
+def edit(entry_id):
+    entry = db.get_or_404(EntryRegistry, entry_id)
     form_data = {"sender": entry.sender, "reason": entry.reason}
     errors = {}
 
@@ -86,7 +85,7 @@ def entry_registry_edit(entry_id):
                 flash("No s'han pogut guardar els canvis. Torna-ho a provar.", "danger")
             else:
                 flash(f"Registre {entry.registry_code} actualitzat correctament.", "success")
-                return redirect(url_for("main.entry_registry_detail", entry_id=entry.id))
+                return redirect(url_for("entry_registry.detail", entry_id=entry.id))
 
     return render_template(
         "entry_registry/form.html",
@@ -97,9 +96,9 @@ def entry_registry_edit(entry_id):
     )
 
 
-@main_bp.post("/registres/entrada/<int:entry_id>/eliminar")
-def entry_registry_delete(entry_id):
-    entry = EntryRegistry.query.get_or_404(entry_id)
+@entry_registry_bp.post("/<int:entry_id>/eliminar")
+def delete(entry_id):
+    entry = db.get_or_404(EntryRegistry, entry_id)
     registry_code = entry.registry_code
     db.session.delete(entry)
 
@@ -108,15 +107,10 @@ def entry_registry_delete(entry_id):
     except SQLAlchemyError:
         db.session.rollback()
         flash("No s'ha pogut eliminar el registre. Torna-ho a provar.", "danger")
-        return redirect(url_for("main.entry_registry_detail", entry_id=entry.id))
+        return redirect(url_for("entry_registry.detail", entry_id=entry.id))
 
     flash(f"Registre {registry_code} eliminat correctament.", "success")
-    return redirect(url_for("main.entry_registry_index"))
-
-
-@main_bp.get("/registres/sortida")
-def output_registry_index():
-    return render_template("output_registry/index.html")
+    return redirect(url_for("entry_registry.index"))
 
 
 def _validate_entry_registry_form(form):
@@ -138,23 +132,42 @@ def _validate_entry_registry_form(form):
 
 def _assign_next_entry_registry_number(entry):
     year = date.today().year % 100
-    stmt = (
-        insert(EntryRegistryCounter)
-        .values(year=year, current_number=1, updated_at=datetime.utcnow())
-        .on_conflict_do_update(
-            index_elements=[EntryRegistryCounter.year],
-            set_={
-                "current_number": EntryRegistryCounter.current_number + 1,
-                "updated_at": datetime.utcnow(),
-            },
-        )
-        .returning(EntryRegistryCounter.current_number)
-    )
-    number = db.session.execute(stmt).scalar_one()
+    if db.session.get_bind().dialect.name == "postgresql":
+        number = _assign_next_postgresql_number(year)
+    else:
+        number = _assign_next_generic_number(year)
 
     entry.year = year
     entry.number = number
     entry.registry_code = f"{number}/{year:02d}"
+
+
+def _assign_next_postgresql_number(year):
+    now = datetime.now(UTC).replace(tzinfo=None)
+    stmt = (
+        insert(EntryRegistryCounter)
+        .values(year=year, current_number=1, updated_at=now)
+        .on_conflict_do_update(
+            index_elements=[EntryRegistryCounter.year],
+            set_={
+                "current_number": EntryRegistryCounter.current_number + 1,
+                "updated_at": now,
+            },
+        )
+        .returning(EntryRegistryCounter.current_number)
+    )
+    return db.session.execute(stmt).scalar_one()
+
+
+def _assign_next_generic_number(year):
+    counter = db.session.get(EntryRegistryCounter, year)
+    if counter is None:
+        counter = EntryRegistryCounter(year=year, current_number=1)
+        db.session.add(counter)
+    else:
+        counter.current_number += 1
+
+    return counter.current_number
 
 
 def _get_entry_registry_preview():

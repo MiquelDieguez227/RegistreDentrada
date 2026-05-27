@@ -39,7 +39,7 @@
             </div>
 
             <div class="d-flex justify-content-between align-items-center mt-4">
-              <a class="btn btn-outline-secondary" href="{% if is_edit %}{{ url_for('main.entry_registry_detail', entry_id=entry.id) }}{% else %}{{ url_for('main.entry_registry_index') }}{% endif %}">Tornar</a>
+              <a class="btn btn-outline-secondary" href="{% if is_edit %}{{ url_for('entry_registry.detail', entry_id=entry.id) }}{% else %}{{ url_for('entry_registry.index') }}{% endif %}">Tornar</a>
               <button class="btn btn-primary" type="submit">Guardar</button>
             </div>
           </form>

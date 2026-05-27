@@ -9,8 +9,8 @@
       <h1 class="h2 fw-bold mb-0">Registre {{ entry.registry_code }}</h1>
     </div>
     <div class="d-flex gap-2">
-      <a class="btn btn-outline-secondary" href="{{ url_for('main.entry_registry_index') }}">Tornar</a>
-      <a class="btn btn-primary" href="{{ url_for('main.entry_registry_edit', entry_id=entry.id) }}">Editar</a>
+      <a class="btn btn-outline-secondary" href="{{ url_for('entry_registry.index') }}">Tornar</a>
+      <a class="btn btn-primary" href="{{ url_for('entry_registry.edit', entry_id=entry.id) }}">Editar</a>
     </div>
   </div>
 
@@ -32,7 +32,7 @@
     </div>
   </div>
 
-  <form class="mt-4" method="post" action="{{ url_for('main.entry_registry_delete', entry_id=entry.id) }}" onsubmit="return confirm('Segur que vols eliminar el registre {{ entry.registry_code }}? Aquesta accio no es pot desfer.');">
+  <form class="mt-4" method="post" action="{{ url_for('entry_registry.delete', entry_id=entry.id) }}" onsubmit="return confirm('Segur que vols eliminar el registre {{ entry.registry_code }}? Aquesta accio no es pot desfer.');">
     <button class="btn btn-outline-danger" type="submit">Eliminar registre</button>
   </form>
 {% endblock %}
