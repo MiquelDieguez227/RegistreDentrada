@@ -12,6 +12,8 @@ Aplicacio web Flask per gestionar registres d'entrada i, mes endavant, registres
 
 ## Posada en marxa local
 
+Guia completa per preparar un PC nou: [`docs/CONFIGURACIÓ.md`](docs/CONFIGURACIÓ.md).
+
 1. Crear entorn virtual:
 
 ```powershell
@@ -37,7 +39,13 @@ Copy-Item .env.example .env
 docker compose up -d
 ```
 
-5. Executar Flask:
+5. Aplicar migracions si es una base de dades nova:
+
+```powershell
+flask db upgrade
+```
+
+6. Executar Flask:
 
 ```powershell
 flask run
