@@ -86,9 +86,12 @@ tests/
 - Estructura base Flask creada.
 - Pagina inicial amb opcions `Registre Entrada` i `Registre Sortida`.
 - CRUD inicial de registre d'entrada implementat a nivell de rutes i plantilles.
+- Cerca, filtres i paginacio al llistat de registre d'entrada.
+- Anul.lacio de registres amb motiu en lloc d'eliminacio definitiva.
+- Detall del registre amb data de creacio, modificacio i anul.lacio si aplica.
 - Pantalla placeholder de registre de sortida.
 - Models `EntryRegistry` i `EntryRegistryCounter` preparats.
 - Rutes separades en blueprints per domini.
 - Tests basics del registre d'entrada afegits.
 
-El seguent pas es validar manualment la refactoritzacio al navegador i continuar amb la funcionalitat que es prioritzi.
+El seguent pas es validar manualment filtres, paginacio i anul.lacio al navegador.

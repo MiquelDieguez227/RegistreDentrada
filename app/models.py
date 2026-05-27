@@ -17,6 +17,9 @@ class EntryRegistry(db.Model):
     date = db.Column(db.Date, nullable=False, default=date.today)
     sender = db.Column(db.String(255), nullable=False)
     reason = db.Column(db.Text, nullable=False)
+    is_cancelled = db.Column(db.Boolean, nullable=False, default=False)
+    cancelled_at = db.Column(db.DateTime, nullable=True)
+    cancellation_reason = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
     updated_at = db.Column(
         db.DateTime,

@@ -1,11 +1,15 @@
 from datetime import UTC, date, datetime
+from urllib.parse import urlencode
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
-from app.models import EntryRegistry, EntryRegistryCounter
+from app.models import EntryRegistry, EntryRegistryCounter, utc_now
+
+
+PER_PAGE = 25
 
 
 entry_registry_bp = Blueprint(
@@ -17,11 +21,27 @@ entry_registry_bp = Blueprint(
 
 @entry_registry_bp.get("")
 def index():
-    registries = EntryRegistry.query.order_by(
+    filters, filter_errors = _get_entry_registry_filters(request.args)
+    query = _apply_entry_registry_filters(EntryRegistry.query, filters)
+    pagination = query.order_by(
         EntryRegistry.year.desc(),
         EntryRegistry.number.desc(),
-    ).all()
-    return render_template("entry_registry/index.html", registries=registries)
+    ).paginate(
+        page=request.args.get("page", 1, type=int),
+        per_page=PER_PAGE,
+        error_out=False,
+    )
+    query_args = request.args.to_dict(flat=True)
+    query_args.pop("page", None)
+
+    return render_template(
+        "entry_registry/index.html",
+        filter_errors=filter_errors,
+        filters=filters,
+        pagination=pagination,
+        pagination_query=urlencode(query_args),
+        registries=pagination.items,
+    )
 
 
 @entry_registry_bp.route("/nou", methods=["GET", "POST"])
@@ -69,6 +89,10 @@ def detail(entry_id):
 @entry_registry_bp.route("/<int:entry_id>/editar", methods=["GET", "POST"])
 def edit(entry_id):
     entry = db.get_or_404(EntryRegistry, entry_id)
+    if entry.is_cancelled:
+        flash("No es pot editar un registre anul.lat.", "warning")
+        return redirect(url_for("entry_registry.detail", entry_id=entry.id))
+
     form_data = {"sender": entry.sender, "reason": entry.reason}
     errors = {}
 
@@ -96,21 +120,79 @@ def edit(entry_id):
     )
 
 
-@entry_registry_bp.post("/<int:entry_id>/eliminar")
-def delete(entry_id):
+@entry_registry_bp.post("/<int:entry_id>/anular")
+def cancel(entry_id):
     entry = db.get_or_404(EntryRegistry, entry_id)
-    registry_code = entry.registry_code
-    db.session.delete(entry)
+    cancellation_reason = request.form.get("cancellation_reason", "").strip()
+
+    if entry.is_cancelled:
+        flash(f"El registre {entry.registry_code} ja estava anul.lat.", "warning")
+        return redirect(url_for("entry_registry.detail", entry_id=entry.id))
+
+    if not cancellation_reason:
+        flash("Cal indicar el motiu de l'anul.lacio.", "danger")
+        return redirect(url_for("entry_registry.detail", entry_id=entry.id))
+
+    entry.is_cancelled = True
+    entry.cancelled_at = utc_now()
+    entry.cancellation_reason = cancellation_reason
 
     try:
         db.session.commit()
     except SQLAlchemyError:
         db.session.rollback()
-        flash("No s'ha pogut eliminar el registre. Torna-ho a provar.", "danger")
+        flash("No s'ha pogut anul.lar el registre. Torna-ho a provar.", "danger")
         return redirect(url_for("entry_registry.detail", entry_id=entry.id))
 
-    flash(f"Registre {registry_code} eliminat correctament.", "success")
-    return redirect(url_for("entry_registry.index"))
+    flash(f"Registre {entry.registry_code} anul.lat correctament.", "success")
+    return redirect(url_for("entry_registry.detail", entry_id=entry.id))
+
+
+def _get_entry_registry_filters(args):
+    filters = {
+        "registry_code": args.get("registry_code", "").strip(),
+        "sender": args.get("sender", "").strip(),
+        "reason": args.get("reason", "").strip(),
+        "date_from": args.get("date_from", "").strip(),
+        "date_to": args.get("date_to", "").strip(),
+        "status": args.get("status", "active").strip() or "active",
+    }
+    errors = {}
+
+    if filters["status"] not in {"active", "cancelled", "all"}:
+        filters["status"] = "active"
+
+    for field in ("date_from", "date_to"):
+        if filters[field]:
+            try:
+                filters[f"{field}_date"] = date.fromisoformat(filters[field])
+            except ValueError:
+                errors[field] = "Data no valida."
+                filters[f"{field}_date"] = None
+        else:
+            filters[f"{field}_date"] = None
+
+    return filters, errors
+
+
+def _apply_entry_registry_filters(query, filters):
+    if filters["registry_code"]:
+        query = query.filter(EntryRegistry.registry_code.ilike(f"%{filters['registry_code']}%"))
+    if filters["sender"]:
+        query = query.filter(EntryRegistry.sender.ilike(f"%{filters['sender']}%"))
+    if filters["reason"]:
+        query = query.filter(EntryRegistry.reason.ilike(f"%{filters['reason']}%"))
+    if filters["date_from_date"]:
+        query = query.filter(EntryRegistry.date >= filters["date_from_date"])
+    if filters["date_to_date"]:
+        query = query.filter(EntryRegistry.date <= filters["date_to_date"])
+
+    if filters["status"] == "active":
+        query = query.filter(EntryRegistry.is_cancelled.is_(False))
+    elif filters["status"] == "cancelled":
+        query = query.filter(EntryRegistry.is_cancelled.is_(True))
+
+    return query
 
 
 def _validate_entry_registry_form(form):

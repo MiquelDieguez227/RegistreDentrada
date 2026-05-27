@@ -6,13 +6,29 @@
   <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
     <div>
       <p class="text-uppercase text-secondary fw-semibold small mb-2">Registre Entrada</p>
-      <h1 class="h2 fw-bold mb-0">Registre {{ entry.registry_code }}</h1>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <h1 class="h2 fw-bold mb-0">Registre {{ entry.registry_code }}</h1>
+        {% if entry.is_cancelled %}
+          <span class="badge text-bg-danger">Anul.lat</span>
+        {% else %}
+          <span class="badge text-bg-success">Actiu</span>
+        {% endif %}
+      </div>
     </div>
     <div class="d-flex gap-2">
       <a class="btn btn-outline-secondary" href="{{ url_for('entry_registry.index') }}">Tornar</a>
-      <a class="btn btn-primary" href="{{ url_for('entry_registry.edit', entry_id=entry.id) }}">Editar</a>
+      {% if not entry.is_cancelled %}
+        <a class="btn btn-primary" href="{{ url_for('entry_registry.edit', entry_id=entry.id) }}">Editar</a>
+      {% endif %}
     </div>
   </div>
+
+  {% if entry.is_cancelled %}
+    <div class="alert alert-danger" role="alert">
+      <p class="fw-semibold mb-1">Aquest registre esta anul.lat.</p>
+      <p class="mb-0">Motiu: {{ entry.cancellation_reason }}</p>
+    </div>
+  {% endif %}
 
   <div class="card border-0 shadow-sm">
     <div class="card-body p-4">
@@ -27,12 +43,38 @@
         <dd class="col-sm-9">{{ entry.sender }}</dd>
 
         <dt class="col-sm-3">Motiu</dt>
-        <dd class="col-sm-9 mb-0">{{ entry.reason }}</dd>
+        <dd class="col-sm-9">{{ entry.reason }}</dd>
+
+        <dt class="col-sm-3">Creat</dt>
+        <dd class="col-sm-9">{{ entry.created_at.strftime('%d/%m/%Y %H:%M') }}</dd>
+
+        <dt class="col-sm-3">Modificat</dt>
+        <dd class="col-sm-9">{{ entry.updated_at.strftime('%d/%m/%Y %H:%M') }}</dd>
+
+        {% if entry.is_cancelled %}
+          <dt class="col-sm-3">Anul.lat</dt>
+          <dd class="col-sm-9">{{ entry.cancelled_at.strftime('%d/%m/%Y %H:%M') }}</dd>
+
+          <dt class="col-sm-3">Motiu anul.lacio</dt>
+          <dd class="col-sm-9 mb-0">{{ entry.cancellation_reason }}</dd>
+        {% endif %}
       </dl>
     </div>
   </div>
 
-  <form class="mt-4" method="post" action="{{ url_for('entry_registry.delete', entry_id=entry.id) }}" onsubmit="return confirm('Segur que vols eliminar el registre {{ entry.registry_code }}? Aquesta accio no es pot desfer.');">
-    <button class="btn btn-outline-danger" type="submit">Eliminar registre</button>
-  </form>
+  {% if not entry.is_cancelled %}
+    <div class="card border-danger mt-4">
+      <div class="card-body p-4">
+        <h2 class="h5 fw-bold">Anul.lar registre</h2>
+        <p class="text-secondary">El registre no s'eliminara de la base de dades i el numero no es reutilitzara.</p>
+        <form method="post" action="{{ url_for('entry_registry.cancel', entry_id=entry.id) }}" onsubmit="return confirm('Segur que vols anul.lar el registre {{ entry.registry_code }}?');">
+          <div class="mb-3">
+            <label class="form-label" for="cancellation_reason">Motiu de l'anul.lacio</label>
+            <textarea class="form-control" id="cancellation_reason" name="cancellation_reason" rows="3" required></textarea>
+          </div>
+          <button class="btn btn-outline-danger" type="submit">Anul.lar registre</button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
 {% endblock %}

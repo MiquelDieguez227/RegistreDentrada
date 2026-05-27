@@ -1,7 +1,15 @@
-from datetime import date
+from datetime import date, timedelta
 
 from app.extensions import db
 from app.models import EntryRegistry, EntryRegistryCounter
+
+
+def create_entry(client, sender="Ajuntament", reason="Motiu"):
+    return client.post(
+        "/registres/entrada/nou",
+        data={"sender": sender, "reason": reason},
+        follow_redirects=True,
+    )
 
 
 def test_home_and_registry_pages_load(client):
@@ -17,16 +25,8 @@ def test_home_and_registry_pages_load(client):
 def test_create_entry_assigns_sequential_registry_numbers(client, app):
     year = date.today().year % 100
 
-    first_response = client.post(
-        "/registres/entrada/nou",
-        data={"sender": "Ajuntament", "reason": "Primera entrada"},
-        follow_redirects=True,
-    )
-    second_response = client.post(
-        "/registres/entrada/nou",
-        data={"sender": "Consell", "reason": "Segona entrada"},
-        follow_redirects=True,
-    )
+    first_response = create_entry(client, "Ajuntament", "Primera entrada")
+    second_response = create_entry(client, "Consell", "Segona entrada")
 
     assert first_response.status_code == 200
     assert second_response.status_code == 200
@@ -43,10 +43,7 @@ def test_new_entry_form_previews_next_number_and_today(client, app):
     year = date.today().year % 100
     today = date.today().strftime("%d/%m/%Y")
 
-    client.post(
-        "/registres/entrada/nou",
-        data={"sender": "Ajuntament", "reason": "Primera entrada"},
-    )
+    create_entry(client, "Ajuntament", "Primera entrada")
 
     response = client.get("/registres/entrada/nou")
 
@@ -59,10 +56,7 @@ def test_new_entry_form_previews_next_number_and_today(client, app):
 def test_edit_entry_keeps_registry_number_and_date(client, app):
     year = date.today().year % 100
 
-    client.post(
-        "/registres/entrada/nou",
-        data={"sender": "Ajuntament", "reason": "Motiu original"},
-    )
+    create_entry(client, "Ajuntament", "Motiu original")
 
     with app.app_context():
         entry = EntryRegistry.query.one()
@@ -78,6 +72,7 @@ def test_edit_entry_keeps_registry_number_and_date(client, app):
 
     assert response.status_code == 200
     assert f"1/{year:02d}".encode() in response.data
+    assert b"Modificat" in response.data
 
     with app.app_context():
         entry = db.session.get(EntryRegistry, entry_id)
@@ -88,22 +83,94 @@ def test_edit_entry_keeps_registry_number_and_date(client, app):
         assert entry.reason == "Motiu editat"
 
 
-def test_delete_entry_removes_registry(client, app):
-    client.post(
-        "/registres/entrada/nou",
-        data={"sender": "Ajuntament", "reason": "Motiu"},
-    )
+def test_cancel_entry_keeps_registry_and_hides_it_from_default_list(client, app):
+    create_entry(client, "Ajuntament", "Motiu")
 
     with app.app_context():
         entry_id = EntryRegistry.query.one().id
 
     response = client.post(
-        f"/registres/entrada/{entry_id}/eliminar",
+        f"/registres/entrada/{entry_id}/anular",
+        data={"cancellation_reason": "Duplicat"},
         follow_redirects=True,
     )
 
     assert response.status_code == 200
-    assert b"eliminat correctament" in response.data
+    assert b"anul.lat correctament" in response.data
+    assert b"Duplicat" in response.data
 
     with app.app_context():
-        assert EntryRegistry.query.count() == 0
+        entry = db.session.get(EntryRegistry, entry_id)
+        assert EntryRegistry.query.count() == 1
+        assert entry.is_cancelled is True
+        assert entry.cancelled_at is not None
+        assert entry.cancellation_reason == "Duplicat"
+
+    default_response = client.get("/registres/entrada")
+    cancelled_response = client.get("/registres/entrada?status=cancelled")
+
+    assert b"Ajuntament" not in default_response.data
+    assert b"Ajuntament" in cancelled_response.data
+
+
+def test_filters_by_registry_code_sender_reason_and_date(client, app):
+    today = date.today()
+    yesterday = today - timedelta(days=1)
+    tomorrow = today + timedelta(days=1)
+
+    create_entry(client, "Ajuntament", "Obres carrer Major")
+    create_entry(client, "Consell", "Subvencio cultura")
+
+    with app.app_context():
+        first_entry = EntryRegistry.query.filter_by(sender="Ajuntament").one()
+        first_entry.date = yesterday
+        db.session.commit()
+
+    response = client.get("/registres/entrada?sender=Ajuntament&reason=Obres")
+    assert b"Ajuntament" in response.data
+    assert b"Consell" not in response.data
+
+    response = client.get("/registres/entrada?registry_code=2/")
+    assert b"Consell" in response.data
+    assert b"Ajuntament" not in response.data
+
+    response = client.get(f"/registres/entrada?date_from={today.isoformat()}&date_to={tomorrow.isoformat()}")
+    assert b"Consell" in response.data
+    assert b"Ajuntament" not in response.data
+
+
+def test_registry_index_is_paginated(client):
+    for number in range(1, 27):
+        create_entry(client, f"Remitent {number:02d}", "Motiu")
+
+    first_page = client.get("/registres/entrada")
+    second_page = client.get("/registres/entrada?page=2")
+
+    assert b"Remitent 26" in first_page.data
+    assert b"Remitent 01" not in first_page.data
+    assert b"Remitent 01" in second_page.data
+    assert b"Anterior" in second_page.data
+
+
+def test_cancelled_entry_cannot_be_edited(client, app):
+    create_entry(client, "Ajuntament", "Motiu")
+
+    with app.app_context():
+        entry_id = EntryRegistry.query.one().id
+
+    client.post(
+        f"/registres/entrada/{entry_id}/anular",
+        data={"cancellation_reason": "Error"},
+    )
+    response = client.post(
+        f"/registres/entrada/{entry_id}/editar",
+        data={"sender": "Canvi", "reason": "Canvi"},
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"No es pot editar un registre anul.lat" in response.data
+
+    with app.app_context():
+        entry = db.session.get(EntryRegistry, entry_id)
+        assert entry.sender == "Ajuntament"
