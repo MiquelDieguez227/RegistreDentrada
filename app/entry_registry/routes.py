@@ -1,9 +1,11 @@
 import csv
 from datetime import UTC, date, datetime
-from io import StringIO
+from io import BytesIO, StringIO
 from urllib.parse import urlencode
 
 from flask import Blueprint, Response, flash, redirect, render_template, request, url_for
+from openpyxl import Workbook
+from openpyxl.styles import Font
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -81,6 +83,65 @@ def export_csv():
         "\ufeff" + output.getvalue(),
         mimetype="text/csv",
         headers={"Content-Disposition": "attachment; filename=registres_entrada.csv"},
+    )
+
+
+@entry_registry_bp.get("/exportar.xlsx")
+def export_xlsx():
+    filters, _filter_errors = _get_entry_registry_filters(request.args)
+    registries = _get_filtered_entry_registry_query(filters).all()
+    workbook = Workbook()
+    worksheet = workbook.active
+    worksheet.title = "Registres entrada"
+    headers = [
+        "Numero",
+        "Data",
+        "Estat",
+        "Remitent",
+        "Motiu",
+        "Hora creacio",
+        "Modificat",
+        "Anul.lat",
+        "Motiu anul.lacio",
+    ]
+    worksheet.append(headers)
+
+    for cell in worksheet[1]:
+        cell.font = Font(bold=True)
+
+    for entry in registries:
+        worksheet.append(
+            [
+                entry.registry_code,
+                entry.date.strftime("%d/%m/%Y"),
+                "Anul.lat" if entry.is_cancelled else "Actiu",
+                entry.sender,
+                entry.reason,
+                entry.created_at.strftime("%H:%M:%S"),
+                entry.updated_at.strftime("%d/%m/%Y %H:%M") if entry.updated_at else "",
+                entry.cancelled_at.strftime("%d/%m/%Y %H:%M") if entry.cancelled_at else "",
+                entry.cancellation_reason or "",
+            ]
+        )
+
+    worksheet.freeze_panes = "A2"
+    worksheet.auto_filter.ref = worksheet.dimensions
+    column_widths = [14, 12, 12, 28, 38, 14, 18, 18, 32]
+    for index, width in enumerate(column_widths, start=1):
+        letter = worksheet.cell(row=1, column=index).column_letter
+        worksheet.column_dimensions[letter].width = width
+
+    for cell in worksheet["A"]:
+        cell.number_format = "@"
+
+    output = BytesIO()
+    workbook.save(output)
+    output.seek(0)
+
+    return Response(
+        output.getvalue(),
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=registres_entrada.xlsx"},
     )
 
 

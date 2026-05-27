@@ -1,4 +1,7 @@
 from datetime import date, timedelta
+from io import BytesIO
+
+from openpyxl import load_workbook
 
 from app.extensions import db
 from app.models import EntryRegistry, EntryRegistryCounter
@@ -52,6 +55,7 @@ def test_new_entry_form_previews_next_number_and_today(client, app):
     assert f"2/{year:02d}".encode() in response.data
     assert today.encode() in response.data
     assert b"readonly" in response.data
+    assert b"csrf_token" in response.data
 
 
 def test_edit_entry_keeps_registry_number_and_date(client, app):
@@ -126,6 +130,7 @@ def test_detail_page_has_print_button_and_cancellation_modal(client, app):
     assert response.status_code == 200
     assert b"window.print()" in response.data
     assert b"cancelEntryModal" in response.data
+    assert b"csrf_token" in response.data
     assert b"data-bs-toggle=\"modal\"" in response.data
     assert b"Segur que vols" not in response.data
 
@@ -199,6 +204,29 @@ def test_export_csv_respects_filters_and_default_active_status(client, app):
     assert b"Consell" in response.data
     assert b"Duplicat" in response.data
     assert b"Ajuntament" not in response.data
+
+
+def test_export_xlsx_respects_filters_and_formats_registry_number_as_text(client):
+    year = date.today().year % 100
+
+    create_entry(client, "Ajuntament", "Obres carrer Major")
+    create_entry(client, "Consell", "Subvencio cultura")
+
+    response = client.get("/registres/entrada/exportar.xlsx?sender=Ajuntament")
+
+    assert response.status_code == 200
+    assert response.content_type == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    assert "attachment; filename=registres_entrada.xlsx" in response.headers["Content-Disposition"]
+
+    workbook = load_workbook(BytesIO(response.data))
+    worksheet = workbook.active
+
+    assert worksheet["A1"].value == "Numero"
+    assert worksheet["F1"].value == "Hora creacio"
+    assert worksheet["A2"].value == f"1/{year:02d}"
+    assert worksheet["A2"].number_format == "@"
+    assert worksheet["D2"].value == "Ajuntament"
+    assert worksheet.max_row == 2
 
 
 def test_cancelled_entry_cannot_be_edited(client, app):

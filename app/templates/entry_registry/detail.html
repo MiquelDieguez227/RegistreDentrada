@@ -78,6 +78,7 @@
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <form method="post" action="{{ url_for('entry_registry.cancel', entry_id=entry.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="modal-header">
               <h2 class="modal-title fs-5" id="cancelEntryModalLabel">Anul.lar registre {{ entry.registry_code }}</h2>
               <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Tancar"></button>

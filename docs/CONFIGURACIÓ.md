@@ -114,6 +114,21 @@ pytest
 
 Els tests fan servir SQLite en memoria i no necessiten Docker ni PostgreSQL.
 
+### Test opcional de concurrencia amb PostgreSQL
+
+La suite inclou un test d'integracio per comprovar que PostgreSQL no duplica numeros de registre quan hi ha creacions simultanies.
+
+Per seguretat, aquest test nomes s'executa si es defineix una base de dades de test separada. No facis servir la base de dades real de treball, perque el test crea i elimina taules.
+
+Exemple de variable d'entorn:
+
+```powershell
+$env:POSTGRES_TEST_DATABASE_URL="postgresql+psycopg://registre:registre@localhost:5432/registre_entrada_test"
+pytest -m integration
+```
+
+Si no es defineix `POSTGRES_TEST_DATABASE_URL`, el test queda saltat automaticament.
+
 ## Comandes habituals
 
 Aturar PostgreSQL:

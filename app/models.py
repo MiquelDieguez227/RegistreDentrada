@@ -14,10 +14,10 @@ class EntryRegistry(db.Model):
     number = db.Column(db.Integer, nullable=False)
     year = db.Column(db.Integer, nullable=False)
     registry_code = db.Column(db.String(16), nullable=False, unique=True, index=True)
-    date = db.Column(db.Date, nullable=False, default=date.today)
-    sender = db.Column(db.String(255), nullable=False)
+    date = db.Column(db.Date, nullable=False, default=date.today, index=True)
+    sender = db.Column(db.String(255), nullable=False, index=True)
     reason = db.Column(db.Text, nullable=False)
-    is_cancelled = db.Column(db.Boolean, nullable=False, default=False)
+    is_cancelled = db.Column(db.Boolean, nullable=False, default=False, index=True)
     cancelled_at = db.Column(db.DateTime, nullable=True)
     cancellation_reason = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
@@ -28,6 +28,7 @@ class EntryRegistry(db.Model):
 
     __table_args__ = (
         db.UniqueConstraint("number", "year", name="uq_entry_registry_number_year"),
+        db.Index("ix_entry_registries_status_date", "is_cancelled", "date"),
     )
 
     def __repr__(self):

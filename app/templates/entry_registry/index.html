@@ -9,7 +9,7 @@
       <h1 class="h2 fw-bold mb-0">Registres d'entrada</h1>
     </div>
     <div class="d-flex gap-2">
-      <a class="btn btn-outline-secondary" href="{{ url_for('entry_registry.export_csv') }}{% if pagination_query %}?{{ pagination_query }}{% endif %}">Exportar CSV</a>
+      <a class="btn btn-outline-secondary" href="{{ url_for('entry_registry.export_xlsx') }}{% if pagination_query %}?{{ pagination_query }}{% endif %}">Exportar Excel</a>
       <a class="btn btn-primary" href="{{ url_for('entry_registry.create') }}">Nou registre</a>
     </div>
   </div>
