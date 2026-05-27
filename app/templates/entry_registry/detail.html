@@ -3,19 +3,20 @@
 {% block title %}Registre {{ entry.registry_code }}{% endblock %}
 
 {% block content %}
-  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div class="detail-hero d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4 mb-4">
     <div>
-      <p class="text-uppercase text-secondary fw-semibold small mb-2">Registre Entrada</p>
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <h1 class="h2 fw-bold mb-0">Registre {{ entry.registry_code }}</h1>
+      <p class="eyebrow mb-2">Registre Entrada</p>
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <h1 class="display-title mb-0">Registre {{ entry.registry_code }}</h1>
         {% if entry.is_cancelled %}
-          <span class="badge text-bg-danger">Anul.lat</span>
+          <span class="status-badge status-cancelled">Anul.lat</span>
         {% else %}
-          <span class="badge text-bg-success">Actiu</span>
+          <span class="status-badge status-active">Actiu</span>
         {% endif %}
       </div>
+      <p class="text-secondary mb-0 mt-2">Data oficial: {{ entry.date.strftime('%d/%m/%Y') }}</p>
     </div>
-    <div class="d-flex gap-2 no-print">
+    <div class="d-flex flex-column flex-sm-row gap-2 no-print">
       <a class="btn btn-outline-secondary" href="{{ url_for('entry_registry.index') }}">Tornar</a>
       <button class="btn btn-outline-secondary" type="button" onclick="window.print()">Imprimir</button>
       {% if not entry.is_cancelled %}
@@ -24,44 +25,73 @@
     </div>
   </div>
 
-  {% if entry.is_cancelled %}
-    <div class="alert alert-danger" role="alert">
-      <p class="fw-semibold mb-1">Aquest registre esta anul.lat.</p>
-      <p class="mb-0">Motiu: {{ entry.cancellation_reason }}</p>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="detail-card card border-0 shadow-sm h-100">
+        <div class="card-body p-4 p-lg-5">
+          <h2 class="h5 fw-bold mb-4">Dades del registre</h2>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">Numero registre</span>
+              <span class="detail-value registry-code-pill">{{ entry.registry_code }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Data</span>
+              <span class="detail-value">{{ entry.date.strftime('%d/%m/%Y') }}</span>
+            </div>
+            <div class="detail-item detail-item-wide">
+              <span class="detail-label">Remitent</span>
+              <span class="detail-value">{{ entry.sender }}</span>
+            </div>
+            <div class="detail-item detail-item-wide">
+              <span class="detail-label">Motiu</span>
+              <span class="detail-value detail-text">{{ entry.reason }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-  {% endif %}
 
-  <div class="card border-0 shadow-sm">
-    <div class="card-body p-4">
-      <dl class="row mb-0">
-        <dt class="col-sm-3">Numero registre</dt>
-        <dd class="col-sm-9 fw-semibold">{{ entry.registry_code }}</dd>
-
-        <dt class="col-sm-3">Data</dt>
-        <dd class="col-sm-9">{{ entry.date.strftime('%d/%m/%Y') }}</dd>
-
-        <dt class="col-sm-3">Remitent</dt>
-        <dd class="col-sm-9">{{ entry.sender }}</dd>
-
-        <dt class="col-sm-3">Motiu</dt>
-        <dd class="col-sm-9">{{ entry.reason }}</dd>
-
-        <dt class="col-sm-3">Creat</dt>
-        <dd class="col-sm-9">{{ entry.created_at.strftime('%d/%m/%Y %H:%M') }}</dd>
-
-        {% if entry.updated_at %}
-          <dt class="col-sm-3">Modificat</dt>
-          <dd class="col-sm-9">{{ entry.updated_at.strftime('%d/%m/%Y %H:%M') }}</dd>
-        {% endif %}
-
-        {% if entry.is_cancelled %}
-          <dt class="col-sm-3">Anul.lat</dt>
-          <dd class="col-sm-9">{{ entry.cancelled_at.strftime('%d/%m/%Y %H:%M') }}</dd>
-
-          <dt class="col-sm-3">Motiu anul.lacio</dt>
-          <dd class="col-sm-9 mb-0">{{ entry.cancellation_reason }}</dd>
-        {% endif %}
-      </dl>
+    <div class="col-lg-4">
+      <div class="detail-card card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-4">Traçabilitat</h2>
+          {% if entry.is_cancelled %}
+            <div class="cancellation-note mb-4">
+              <p class="fw-bold mb-1">Registre anul.lat</p>
+              <p class="small text-secondary mb-2">Aquest registre queda conservat, pero ja no es pot editar.</p>
+              <p class="mb-0"><span class="fw-semibold">Motiu:</span> {{ entry.cancellation_reason }}</p>
+            </div>
+          {% endif %}
+          <div class="timeline-list">
+            <div class="timeline-item">
+              <span class="timeline-dot"></span>
+              <div>
+                <p class="detail-label mb-1">Creat</p>
+                <p class="mb-0 fw-semibold">{{ entry.created_at|local_datetime }}</p>
+              </div>
+            </div>
+            {% if entry.updated_at %}
+              <div class="timeline-item">
+                <span class="timeline-dot"></span>
+                <div>
+                  <p class="detail-label mb-1">Modificat</p>
+                  <p class="mb-0 fw-semibold">{{ entry.updated_at|local_datetime }}</p>
+                </div>
+              </div>
+            {% endif %}
+            {% if entry.is_cancelled %}
+              <div class="timeline-item">
+                <span class="timeline-dot timeline-dot-danger"></span>
+                <div>
+                  <p class="detail-label mb-1">Anul.lat</p>
+                  <p class="mb-1 fw-semibold">{{ entry.cancelled_at|local_datetime }}</p>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 

@@ -3,13 +3,14 @@ from datetime import UTC, date, datetime
 from io import BytesIO, StringIO
 from urllib.parse import urlencode
 
-from flask import Blueprint, Response, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, current_app, flash, redirect, render_template, request, url_for
 from openpyxl import Workbook
 from openpyxl.styles import Font
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
+from app.datetime_utils import format_local_datetime, format_local_time
 from app.models import EntryRegistry, EntryRegistryCounter, utc_now
 
 
@@ -48,6 +49,7 @@ def index():
 def export_csv():
     filters, _filter_errors = _get_entry_registry_filters(request.args)
     registries = _get_filtered_entry_registry_query(filters).all()
+    timezone_name = current_app.config["APP_TIMEZONE"]
     output = StringIO()
     writer = csv.writer(output, delimiter=";", lineterminator="\n")
 
@@ -72,9 +74,9 @@ def export_csv():
                 "Anul.lat" if entry.is_cancelled else "Actiu",
                 entry.sender,
                 entry.reason,
-                entry.created_at.strftime("%H:%M:%S"),
-                entry.updated_at.strftime("%d/%m/%Y %H:%M") if entry.updated_at else "",
-                entry.cancelled_at.strftime("%d/%m/%Y %H:%M") if entry.cancelled_at else "",
+                format_local_time(entry.created_at, timezone_name),
+                format_local_datetime(entry.updated_at, timezone_name),
+                format_local_datetime(entry.cancelled_at, timezone_name),
                 entry.cancellation_reason or "",
             ]
         )
@@ -90,6 +92,7 @@ def export_csv():
 def export_xlsx():
     filters, _filter_errors = _get_entry_registry_filters(request.args)
     registries = _get_filtered_entry_registry_query(filters).all()
+    timezone_name = current_app.config["APP_TIMEZONE"]
     workbook = Workbook()
     worksheet = workbook.active
     worksheet.title = "Registres entrada"
@@ -117,9 +120,9 @@ def export_xlsx():
                 "Anul.lat" if entry.is_cancelled else "Actiu",
                 entry.sender,
                 entry.reason,
-                entry.created_at.strftime("%H:%M:%S"),
-                entry.updated_at.strftime("%d/%m/%Y %H:%M") if entry.updated_at else "",
-                entry.cancelled_at.strftime("%d/%m/%Y %H:%M") if entry.cancelled_at else "",
+                format_local_time(entry.created_at, timezone_name),
+                format_local_datetime(entry.updated_at, timezone_name),
+                format_local_datetime(entry.cancelled_at, timezone_name),
                 entry.cancellation_reason or "",
             ]
         )

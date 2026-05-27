@@ -3,19 +3,26 @@
 {% block title %}Registre Entrada{% endblock %}
 
 {% block content %}
-  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div class="page-hero d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4 mb-4">
     <div>
-      <p class="text-uppercase text-secondary fw-semibold small mb-2">Registre Entrada</p>
-      <h1 class="h2 fw-bold mb-0">Registres d'entrada</h1>
+      <p class="eyebrow mb-2">Registre Entrada</p>
+      <h1 class="display-title mb-2">Registres d'entrada</h1>
+      <p class="text-secondary mb-0">Consulta, filtra i gestiona els registres d'entrada.</p>
     </div>
-    <div class="d-flex gap-2">
-      <a class="btn btn-outline-secondary" href="{{ url_for('entry_registry.export_xlsx') }}{% if pagination_query %}?{{ pagination_query }}{% endif %}">Exportar Excel</a>
-      <a class="btn btn-primary" href="{{ url_for('entry_registry.create') }}">Nou registre</a>
+    <div class="d-flex flex-column flex-sm-row gap-2">
+      <a class="btn btn-light action-button" href="{{ url_for('entry_registry.export_xlsx') }}{% if pagination_query %}?{{ pagination_query }}{% endif %}">Exportar Excel</a>
+      <a class="btn btn-primary action-button" href="{{ url_for('entry_registry.create') }}">Nou registre</a>
     </div>
   </div>
 
-  <div class="card border-0 shadow-sm mb-4">
+  <div class="filter-panel card border-0 shadow-sm mb-4">
     <div class="card-body p-4">
+      <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+        <div>
+          <h2 class="h5 fw-bold mb-1">Filtres</h2>
+          <p class="text-secondary small mb-0">Refina el llistat sense perdre la paginacio.</p>
+        </div>
+      </div>
       <form method="get" class="row g-3 align-items-end">
         <div class="col-md-3">
           <label class="form-label" for="registry_code">Numero</label>
@@ -59,13 +66,14 @@
     </div>
   </div>
 
-  <div class="card border-0 shadow-sm">
+  <div class="registry-table-card card border-0 shadow-sm">
     {% if registries %}
-      <div class="card-body border-bottom py-3">
+      <div class="card-body border-bottom py-3 d-flex flex-column flex-md-row justify-content-between gap-2">
         <p class="text-secondary mb-0">Mostrant {{ pagination.total }} registre{% if pagination.total != 1 %}s{% endif %}</p>
+        <p class="text-secondary small mb-0">Pagina {{ pagination.page }} de {{ pagination.pages }}</p>
       </div>
       <div class="table-responsive">
-        <table class="table align-middle mb-0">
+        <table class="table registry-table align-middle mb-0">
           <thead>
             <tr>
               <th>Numero</th>
@@ -79,19 +87,19 @@
           <tbody>
             {% for entry in registries %}
               <tr>
-                <td class="fw-semibold">{{ entry.registry_code }}</td>
-                <td>{{ entry.date.strftime('%d/%m/%Y') }}</td>
+                <td><span class="registry-code-pill">{{ entry.registry_code }}</span></td>
+                <td class="text-nowrap">{{ entry.date.strftime('%d/%m/%Y') }}</td>
                 <td>
                   {% if entry.is_cancelled %}
-                    <span class="badge text-bg-danger">Anul.lat</span>
+                    <span class="status-badge status-cancelled">Anul.lat</span>
                   {% else %}
-                    <span class="badge text-bg-success">Actiu</span>
+                    <span class="status-badge status-active">Actiu</span>
                   {% endif %}
                 </td>
-                <td>{{ entry.sender }}</td>
+                <td class="fw-medium">{{ entry.sender }}</td>
                 <td class="text-secondary text-truncate entry-reason-cell">{{ entry.reason }}</td>
                 <td class="text-end">
-                  <a class="btn btn-sm btn-outline-primary" href="{{ url_for('entry_registry.detail', entry_id=entry.id) }}">Veure</a>
+                  <a class="btn btn-sm btn-outline-primary rounded-pill px-3" href="{{ url_for('entry_registry.detail', entry_id=entry.id) }}">Veure</a>
                 </td>
               </tr>
             {% endfor %}
@@ -123,7 +131,7 @@
       {% endif %}
     {% else %}
       <div class="card-body p-4">
-        <p class="text-secondary mb-0">
+        <p class="text-secondary mb-0 text-center py-4">
           No hi ha registres d'entrada amb els filtres actuals.
         </p>
       </div>

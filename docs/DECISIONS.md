@@ -52,6 +52,14 @@ La data de modificacio nomes es guarda i mostra quan hi ha una modificacio real.
 
 Un registre acabat de crear no mostra data de modificacio.
 
+## Dates guardades en UTC i mostrades en hora local
+
+Les dates tecnniques com `created_at`, `updated_at` i `cancelled_at` es guarden internament en UTC.
+
+Quan es mostren a pantalla o s'exporten, es converteixen a la zona horaria configurada amb `APP_TIMEZONE`.
+
+Per defecte s'utilitza `Europe/Madrid`.
+
 ## Excel visible i CSV ocult
 
 La UI mostra nomes `Exportar Excel`.
