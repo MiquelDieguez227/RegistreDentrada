@@ -1,7 +1,9 @@
+import csv
 from datetime import UTC, date, datetime
+from io import StringIO
 from urllib.parse import urlencode
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, flash, redirect, render_template, request, url_for
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -22,11 +24,7 @@ entry_registry_bp = Blueprint(
 @entry_registry_bp.get("")
 def index():
     filters, filter_errors = _get_entry_registry_filters(request.args)
-    query = _apply_entry_registry_filters(EntryRegistry.query, filters)
-    pagination = query.order_by(
-        EntryRegistry.year.desc(),
-        EntryRegistry.number.desc(),
-    ).paginate(
+    pagination = _get_filtered_entry_registry_query(filters).paginate(
         page=request.args.get("page", 1, type=int),
         per_page=PER_PAGE,
         error_out=False,
@@ -41,6 +39,48 @@ def index():
         pagination=pagination,
         pagination_query=urlencode(query_args),
         registries=pagination.items,
+    )
+
+
+@entry_registry_bp.get("/exportar.csv")
+def export_csv():
+    filters, _filter_errors = _get_entry_registry_filters(request.args)
+    registries = _get_filtered_entry_registry_query(filters).all()
+    output = StringIO()
+    writer = csv.writer(output, delimiter=";", lineterminator="\n")
+
+    writer.writerow(
+        [
+            "Numero",
+            "Data",
+            "Estat",
+            "Remitent",
+            "Motiu",
+            "Hora creacio",
+            "Modificat",
+            "Anul.lat",
+            "Motiu anul.lacio",
+        ]
+    )
+    for entry in registries:
+        writer.writerow(
+            [
+                f'="{entry.registry_code}"',
+                entry.date.strftime("%d/%m/%Y"),
+                "Anul.lat" if entry.is_cancelled else "Actiu",
+                entry.sender,
+                entry.reason,
+                entry.created_at.strftime("%H:%M:%S"),
+                entry.updated_at.strftime("%d/%m/%Y %H:%M") if entry.updated_at else "",
+                entry.cancelled_at.strftime("%d/%m/%Y %H:%M") if entry.cancelled_at else "",
+                entry.cancellation_reason or "",
+            ]
+        )
+
+    return Response(
+        "\ufeff" + output.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=registres_entrada.csv"},
     )
 
 
@@ -199,6 +239,13 @@ def _apply_entry_registry_filters(query, filters):
         query = query.filter(EntryRegistry.is_cancelled.is_(True))
 
     return query
+
+
+def _get_filtered_entry_registry_query(filters):
+    return _apply_entry_registry_filters(EntryRegistry.query, filters).order_by(
+        EntryRegistry.year.desc(),
+        EntryRegistry.number.desc(),
+    )
 
 
 def _validate_entry_registry_form(form):

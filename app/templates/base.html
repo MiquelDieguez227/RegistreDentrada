@@ -12,7 +12,7 @@
   </head>
   <body>
     <div class="app-shell d-flex flex-column">
-      <nav class="navbar navbar-expand-lg bg-white border-bottom">
+      <nav class="navbar navbar-expand-lg bg-white border-bottom no-print">
         <div class="container py-2">
           <a class="navbar-brand fw-semibold" href="{{ url_for('main.index') }}">
             Registre d'entrada i sortida
@@ -24,7 +24,7 @@
         <div class="container">
           {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
-              <div class="mb-4">
+              <div class="mb-4 no-print">
                 {% for category, message in messages %}
                   <div class="alert alert-{{ category }} mb-2" role="alert">{{ message }}</div>
                 {% endfor %}
@@ -36,5 +36,8 @@
         </div>
       </main>
     </div>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    ></script>
   </body>
 </html>

@@ -115,6 +115,21 @@ def test_cancel_entry_keeps_registry_and_hides_it_from_default_list(client, app)
     assert b"Ajuntament" in cancelled_response.data
 
 
+def test_detail_page_has_print_button_and_cancellation_modal(client, app):
+    create_entry(client, "Ajuntament", "Motiu")
+
+    with app.app_context():
+        entry_id = EntryRegistry.query.one().id
+
+    response = client.get(f"/registres/entrada/{entry_id}")
+
+    assert response.status_code == 200
+    assert b"window.print()" in response.data
+    assert b"cancelEntryModal" in response.data
+    assert b"data-bs-toggle=\"modal\"" in response.data
+    assert b"Segur que vols" not in response.data
+
+
 def test_filters_by_registry_code_sender_reason_and_date(client, app):
     today = date.today()
     yesterday = today - timedelta(days=1)
@@ -152,6 +167,38 @@ def test_registry_index_is_paginated(client):
     assert b"Remitent 01" not in first_page.data
     assert b"Remitent 01" in second_page.data
     assert b"Anterior" in second_page.data
+
+
+def test_export_csv_respects_filters_and_default_active_status(client, app):
+    year = date.today().year % 100
+
+    create_entry(client, "Ajuntament", "Obres carrer Major")
+    create_entry(client, "Consell", "Subvencio cultura")
+
+    with app.app_context():
+        cancelled_entry = EntryRegistry.query.filter_by(sender="Consell").one()
+        entry_id = cancelled_entry.id
+
+    client.post(
+        f"/registres/entrada/{entry_id}/anular",
+        data={"cancellation_reason": "Duplicat"},
+    )
+
+    response = client.get("/registres/entrada/exportar.csv?reason=Obres")
+
+    assert response.status_code == 200
+    assert response.content_type == "text/csv; charset=utf-8"
+    assert "attachment; filename=registres_entrada.csv" in response.headers["Content-Disposition"]
+    assert response.data.startswith("\ufeffNumero;Data;Estat;Remitent;Motiu;Hora creacio".encode("utf-8"))
+    assert f'=""1/{year:02d}""'.encode() in response.data
+    assert b"Ajuntament" in response.data
+    assert b"Consell" not in response.data
+
+    response = client.get("/registres/entrada/exportar.csv?status=cancelled")
+
+    assert b"Consell" in response.data
+    assert b"Duplicat" in response.data
+    assert b"Ajuntament" not in response.data
 
 
 def test_cancelled_entry_cannot_be_edited(client, app):

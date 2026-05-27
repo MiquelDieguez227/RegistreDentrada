@@ -88,10 +88,13 @@ tests/
 - CRUD inicial de registre d'entrada implementat a nivell de rutes i plantilles.
 - Cerca, filtres i paginacio al llistat de registre d'entrada.
 - Anul.lacio de registres amb motiu en lloc d'eliminacio definitiva.
+- Modal Bootstrap per confirmar anul.lacions.
+- Exportacio CSV del llistat respectant els filtres aplicats.
+- Impressio del detall d'un registre.
 - Detall del registre amb data de creacio, modificacio i anul.lacio si aplica.
 - Pantalla placeholder de registre de sortida.
 - Models `EntryRegistry` i `EntryRegistryCounter` preparats.
 - Rutes separades en blueprints per domini.
 - Tests basics del registre d'entrada afegits.
 
-El seguent pas es validar manualment filtres, paginacio i anul.lacio al navegador.
+El seguent pas es validar manualment filtres, paginacio, exportacio, impressio i anul.lacio al navegador.
