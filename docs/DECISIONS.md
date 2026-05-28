@@ -91,14 +91,18 @@ Quan s'implementi, s'afegiran camps com:
 
 La decisio es no bloquejar el CRUD actual fins saber exactament com s'integrara LDAP.
 
-## Registre de sortida pendent
+## Registre de sortida funcional
 
-El registre de sortida existeix com a pantalla placeholder.
+El registre de sortida ha passat de placeholder a funcional.
 
-La funcionalitat queda pendent fins estabilitzar completament el registre d'entrada.
+Fa servir el mateix patró que el registre d'entrada, pero amb taules i comptador anual propis.
+
+La numeracio de sortida es independent de la numeracio d'entrada perquè son llibres de registre diferents.
+
+El camp addicional especific del registre de sortida es `recipient` / `Destinatari`.
 
 ## Tests de concurrencia opcionals
 
 La suite normal no depen de PostgreSQL.
 
-El test de concurrencia real amb PostgreSQL queda com a integracio opcional perquè necessita una base de dades separada i pot eliminar taules.
+Els tests de concurrencia real amb PostgreSQL queden com a integracio opcional perquè necessiten una base de dades separada i poden eliminar taules.

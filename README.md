@@ -1,21 +1,19 @@
 # Registre d'entrada i sortida
 
-Aplicacio web Flask per gestionar registres d'entrada i, mes endavant, registres de sortida.
+Aplicacio web Flask per gestionar registres d'entrada i registres de sortida.
 
 ## Estat
 
-El registre d'entrada ja inclou:
+Els registres d'entrada i sortida ja inclouen:
 
 - Alta, llistat, detall i edicio.
-- Numeracio anual automatica i segura amb PostgreSQL.
+- Numeracio anual automatica, independent per tipus de registre i segura amb PostgreSQL.
 - Cerca, filtres i paginacio.
 - Anul.lacio amb motiu en lloc d'eliminacio definitiva.
 - Exportacio Excel.
 - Impressio del detall.
 - Proteccio CSRF.
 - Tests automatitzats.
-
-El registre de sortida encara esta pendent d'implementacio funcional.
 
 ## Stack
 

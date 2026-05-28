@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Registre {{ registry.registry_code }}{% endblock %}
+
+{% block content %}
+  <div class="detail-hero d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4 mb-4">
+    <div>
+      <p class="eyebrow mb-2">Registre Sortida</p>
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <h1 class="display-title mb-0">Registre {{ registry.registry_code }}</h1>
+        {% if registry.is_cancelled %}
+          <span class="status-badge status-cancelled">Anul.lat</span>
+        {% else %}
+          <span class="status-badge status-active">Actiu</span>
+        {% endif %}
+      </div>
+      <p class="text-secondary mb-0 mt-2">Data oficial: {{ registry.date.strftime('%d/%m/%Y') }}</p>
+    </div>
+    <div class="d-flex flex-column flex-sm-row gap-2 no-print">
+      <a class="btn btn-outline-secondary" href="{{ url_for('output_registry.index') }}">Tornar</a>
+      <button class="btn btn-outline-secondary" type="button" onclick="window.print()">Imprimir</button>
+      {% if not registry.is_cancelled %}
+        <a class="btn btn-primary" href="{{ url_for('output_registry.edit', registry_id=registry.id) }}">Editar</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="detail-card card border-0 shadow-sm h-100">
+        <div class="card-body p-4 p-lg-5">
+          <h2 class="h5 fw-bold mb-4">Dades del registre</h2>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">Numero registre</span>
+              <span class="detail-value registry-code-pill">{{ registry.registry_code }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Data</span>
+              <span class="detail-value">{{ registry.date.strftime('%d/%m/%Y') }}</span>
+            </div>
+            <div class="detail-item detail-item-wide">
+              <span class="detail-label">Remitent</span>
+              <span class="detail-value">{{ registry.sender }}</span>
+            </div>
+            <div class="detail-item detail-item-wide">
+              <span class="detail-label">Destinatari</span>
+              <span class="detail-value">{{ registry.recipient }}</span>
+            </div>
+            <div class="detail-item detail-item-wide">
+              <span class="detail-label">Motiu</span>
+              <span class="detail-value detail-text">{{ registry.reason }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="detail-card card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-4">Traçabilitat</h2>
+          {% if registry.is_cancelled %}
+            <div class="cancellation-note mb-4">
+              <p class="fw-bold mb-1">Registre anul.lat</p>
+              <p class="small text-secondary mb-2">Aquest registre queda conservat, pero ja no es pot editar.</p>
+              <p class="mb-0"><span class="fw-semibold">Motiu:</span> {{ registry.cancellation_reason }}</p>
+            </div>
+          {% endif %}
+          <div class="timeline-list">
+            <div class="timeline-item">
+              <span class="timeline-dot"></span>
+              <div>
+                <p class="detail-label mb-1">Creat</p>
+                <p class="mb-0 fw-semibold">{{ registry.created_at|local_datetime }}</p>
+              </div>
+            </div>
+            {% if registry.updated_at %}
+              <div class="timeline-item">
+                <span class="timeline-dot"></span>
+                <div>
+                  <p class="detail-label mb-1">Modificat</p>
+                  <p class="mb-0 fw-semibold">{{ registry.updated_at|local_datetime }}</p>
+                </div>
+              </div>
+            {% endif %}
+            {% if registry.is_cancelled %}
+              <div class="timeline-item">
+                <span class="timeline-dot timeline-dot-danger"></span>
+                <div>
+                  <p class="detail-label mb-1">Anul.lat</p>
+                  <p class="mb-1 fw-semibold">{{ registry.cancelled_at|local_datetime }}</p>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if not registry.is_cancelled %}
+    <div class="card border-danger mt-4 no-print">
+      <div class="card-body p-4">
+        <h2 class="h5 fw-bold">Anul.lar registre</h2>
+        <p class="text-secondary">El registre no s'eliminara de la base de dades i el numero no es reutilitzara.</p>
+        <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#cancelOutputModal">Anul.lar registre</button>
+      </div>
+    </div>
+
+    <div class="modal fade" id="cancelOutputModal" tabindex="-1" aria-labelledby="cancelOutputModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <form id="cancelOutputForm" method="post" action="{{ url_for('output_registry.cancel', registry_id=registry.id) }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header">
+              <h2 class="modal-title fs-5" id="cancelOutputModalLabel">Anul.lar registre {{ registry.registry_code }}</h2>
+              <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Tancar"></button>
+            </div>
+            <div class="modal-body">
+              <p class="text-secondary">Aquesta accio no eliminara el registre, pero quedara marcat com anul.lat i el numero no es reutilitzara.</p>
+              <div>
+                <label class="form-label" for="cancellation_reason">Motiu de l'anul.lacio</label>
+                <textarea class="form-control" id="cancellation_reason" name="cancellation_reason" rows="4" maxlength="{{ max_cancellation_reason_length }}" aria-describedby="cancellationReasonFeedback" aria-invalid="false"></textarea>
+                <div class="invalid-feedback" id="cancellationReasonFeedback">El motiu de l'anul.lacio ha de tenir entre 3 i {{ max_cancellation_reason_length }} caracters.</div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel.lar</button>
+              <button class="btn btn-danger" type="submit">Anul.lar registre</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    const cancelOutputForm = document.getElementById("cancelOutputForm");
+    if (cancelOutputForm) {
+      const cancellationReason = document.getElementById("cancellation_reason");
+      cancelOutputForm.addEventListener("submit", (event) => {
+        const length = cancellationReason.value.trim().length;
+        const isValid = length >= 3 && length <= {{ max_cancellation_reason_length }};
+        cancellationReason.classList.toggle("is-invalid", !isValid);
+        cancellationReason.setAttribute("aria-invalid", isValid ? "false" : "true");
+
+        if (!isValid) {
+          event.preventDefault();
+          cancellationReason.focus();
+        }
+      });
+    }
+  </script>
+{% endblock %}

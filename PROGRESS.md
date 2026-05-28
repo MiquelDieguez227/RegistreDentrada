@@ -2,7 +2,7 @@
 
 ## Estat actual
 
-L'aplicacio Flask ja te el registre d'entrada funcional amb CRUD, numeracio anual, filtres, paginacio, anul.lacio de registres, exportacio CSV i Excel, impressio del detall, CSRF, migracions i tests basics. L'estructura s'ha reorganitzat en blueprints per domini per poder continuar creixent sense concentrar totes les rutes en un sol fitxer.
+L'aplicacio Flask ja te el registre d'entrada i el registre de sortida funcionals amb CRUD, numeracio anual independent, filtres, paginacio, anul.lacio de registres, exportacio CSV i Excel, impressio del detall, CSRF, migracions i tests. L'estructura esta organitzada en blueprints per domini per poder continuar creixent sense concentrar totes les rutes en un sol fitxer.
 
 ## Fet fins ara
 
@@ -20,6 +20,8 @@ L'aplicacio Flask ja te el registre d'entrada funcional amb CRUD, numeracio anua
   - `app/templates/entry_registry/index.html`
   - `app/templates/entry_registry/form.html`
   - `app/templates/output_registry/index.html`
+  - `app/templates/output_registry/form.html`
+  - `app/templates/output_registry/detail.html`
 - Estils inicials creats a `app/static/css/main.css`.
 - `docker-compose.yml` preparat amb PostgreSQL.
 - `.env.example` creat.
@@ -52,28 +54,21 @@ L'aplicacio Flask ja te el registre d'entrada funcional amb CRUD, numeracio anua
 - Guia de desenvolupament afegida a `docs/DESENVOLUPAMENT.md`.
 - Decisions del projecte documentades a `docs/DECISIONS.md`.
 - `README.md` simplificat com a porta d'entrada a la documentacio.
+- Model `OutputRegistry` i comptador `OutputRegistryCounter` afegits per al registre de sortida.
+- Migracio de taules de registre de sortida afegida.
+- Registre de sortida implementat amb alta, llistat, detall, edicio, anul.lacio, filtres, paginacio, Excel, CSV intern i impressio.
+- Numeracio anual independent per entrada i sortida.
+- Tests automatitzats de registre de sortida i test opcional de concurrencia PostgreSQL.
 
 ## Bloquejos actuals
 
 - Cap bloqueig tecnic actiu detectat en aquesta sessio.
-- Queda pendent validar manualment al navegador filtres, paginacio, exportacions, impressio i anul.lacio.
+- Queda pendent validar manualment al navegador filtres, paginacio, exportacions, impressio i anul.lacio d'entrada i sortida.
 - Queda pendent revisar la documentacio nova i fer commit si es correcta.
 
 ## Seguent pas quan tornem
 
-1. Provar manualment al navegador que filtres, paginacio, exportacions, impressio, detall, edicio i anul.lacio funcionen.
+1. Provar manualment al navegador que filtres, paginacio, exportacions, impressio, detall, edicio i anul.lacio funcionen per entrada i sortida.
 2. Revisar la documentacio nova.
 3. Fer commit si tot es correcte.
-4. Decidir la seguent funcionalitat: autenticacio, registre de sortida o exportacio PDF.
-
-## Nota important
-
-El formulari de sortida queda definit per al futur amb aquests camps:
-
-- Numero registre
-- Data
-- Remitent
-- Destinatari
-- Motiu
-
-De moment nomes implementarem funcionalment el registre d'entrada.
+4. Decidir la seguent funcionalitat: autenticacio, exportacio PDF o auditoria de canvis.

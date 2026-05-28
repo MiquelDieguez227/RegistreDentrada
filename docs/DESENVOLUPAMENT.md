@@ -64,7 +64,7 @@ Les rutes estan separades per domini:
 
 - `main`: pagina inicial.
 - `entry_registry`: registre d'entrada.
-- `output_registry`: registre de sortida placeholder.
+- `output_registry`: registre de sortida.
 
 ## Models
 
@@ -107,9 +107,48 @@ Guarda el comptador anual del registre d'entrada.
 
 Serveix per generar numeros de registre de forma segura.
 
+### OutputRegistry
+
+Representa un registre de sortida.
+
+Camps principals:
+
+- `number`
+- `year`
+- `registry_code`
+- `date`
+- `sender`
+- `recipient`
+- `reason`
+- `is_cancelled`
+- `cancelled_at`
+- `cancellation_reason`
+- `created_at`
+- `updated_at`
+
+Restriccions importants:
+
+- `registry_code` unic.
+- `number` + `year` unic.
+
+Indexos importants:
+
+- `registry_code`
+- `date`
+- `sender`
+- `recipient`
+- `is_cancelled`
+- `is_cancelled` + `date`
+
+### OutputRegistryCounter
+
+Guarda el comptador anual del registre de sortida.
+
+La numeracio es independent de la numeracio del registre d'entrada.
+
 ## Numeracio concurrent
 
-En PostgreSQL, la numeracio usa `INSERT ... ON CONFLICT ... RETURNING`.
+En PostgreSQL, la numeracio d'entrada i sortida usa `INSERT ... ON CONFLICT ... RETURNING`.
 
 Aixo permet incrementar el comptador anual de forma atomica i evita duplicats si dos usuaris creen registres alhora.
 
@@ -163,10 +202,11 @@ Aquest test crea i elimina taules. No usar mai una base de dades real de treball
 
 La interfície mostra `Exportar Excel` perquè es l'opcio recomanada per usuaris finals.
 
-També existeix una ruta CSV interna:
+També existeixen rutes CSV internes:
 
 ```text
 /registres/entrada/exportar.csv
+/registres/sortida/exportar.csv
 ```
 
 Es manté per compatibilitat futura o integracions, pero no es mostra a la UI.

@@ -1,10 +1,10 @@
 # Guia d'usuari
 
-Guia rapida per utilitzar el registre d'entrada des del navegador.
+Guia rapida per utilitzar els registres d'entrada i sortida des del navegador.
 
 ## Accedir a l'aplicacio
 
-Obrir l'aplicacio al navegador i seleccionar `Registre Entrada`.
+Obrir l'aplicacio al navegador i seleccionar `Registre Entrada` o `Registre Sortida`.
 
 En entorn local:
 
@@ -143,4 +143,32 @@ La impressio amaga navegacio, botons i formularis per mostrar nomes la informaci
 
 ## Registre de sortida
 
-El registre de sortida encara no esta implementat funcionalment. La pantalla existeix com a espai preparat per una fase posterior.
+El registre de sortida funciona igual que el registre d'entrada, pero afegeix el camp `Destinatari`.
+
+## Crear un registre de sortida
+
+1. Entrar a `Registre Sortida`.
+2. Fer clic a `Nou registre`.
+3. Revisar el numero i la data proposats.
+4. Omplir `Remitent`.
+5. Omplir `Destinatari`.
+6. Omplir `Motiu`.
+7. Fer clic a `Guardar`.
+
+El numero de registre de sortida es independent del numero de registre d'entrada.
+
+Validacions principals:
+
+- `Remitent`: minim 2 caracters i maxim 255.
+- `Destinatari`: minim 2 caracters i maxim 255.
+- `Motiu`: minim 3 caracters i maxim 2000.
+
+El registre de sortida permet:
+
+- Llistat paginat.
+- Cerca i filtres per numero, remitent, destinatari, motiu, estat i dates.
+- Detall.
+- Edicio mentre el registre estigui actiu.
+- Anul.lacio amb motiu.
+- Exportacio Excel respectant filtres.
+- Impressio del detall.

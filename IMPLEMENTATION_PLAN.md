@@ -26,11 +26,14 @@ Aplicacio web interna per gestionar registres d'entrada i de sortida amb formula
    - Llistat de registres
    - Detall d'un registre
    - Edicio
-   - Eliminacio
+   - Anul.lacio
 
 3. Registre de sortida
-   - De moment pantalla preparada o formulari no funcional
-   - Funcionalitat pendent per una fase posterior
+   - Formulari de creacio
+   - Llistat de registres
+   - Detall d'un registre
+   - Edicio
+   - Anul.lacio
 
 ## Registre d'entrada
 
@@ -58,7 +61,7 @@ Camps previstos:
 - Destinatari
 - Motiu
 
-La implementacio funcional queda per mes endavant, pero el disseny del projecte ha de permetre afegir-la sense refer l'arquitectura.
+La implementacio funcional usa numeracio anual independent del registre d'entrada.
 
 ## Model de dades inicial previst
 
@@ -80,6 +83,28 @@ Restriccions recomanades:
 - Unicitat sobre `number` + `year`
 - Camps obligatoris per `sender` i `reason`
 
+Taula per registres de sortida:
+
+- `id`
+- `number`
+- `year`
+- `registry_code`
+- `date`
+- `sender`
+- `recipient`
+- `reason`
+- `is_cancelled`
+- `cancelled_at`
+- `cancellation_reason`
+- `created_at`
+- `updated_at`
+
+Restriccions recomanades:
+
+- Unicitat sobre `registry_code`
+- Unicitat sobre `number` + `year`
+- Camps obligatoris per `sender`, `recipient` i `reason`
+
 ## Ordre recomanat de treball
 
 1. Crear estructura base del projecte Flask.
@@ -94,7 +119,7 @@ Restriccions recomanades:
 10. Implementar edicio i eliminacio.
 11. Afegir validacions i missatges d'error.
 12. Afegir tests basics per numeracio i CRUD.
-13. Preparar pantalla inicial de registre de sortida.
+13. Implementar registre de sortida complet.
 
 ## Decisions importants
 
@@ -108,7 +133,5 @@ Restriccions recomanades:
 - Autenticacio d'usuaris.
 - Integracio LDAP.
 - Permisos per rols.
-- Cerca i filtres.
-- Exportacio a PDF o Excel.
+- Exportacio a PDF.
 - Auditoria de canvis.
-- Registre de sortida complet.

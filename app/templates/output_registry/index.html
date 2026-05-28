@@ -3,17 +3,144 @@
 {% block title %}Registre Sortida{% endblock %}
 
 {% block content %}
-  <div class="row justify-content-center">
-    <div class="col-lg-8">
-      <div class="card border-0 shadow-sm">
-        <div class="card-body p-4 p-md-5">
-          <span class="badge text-bg-secondary mb-3">Properament</span>
-          <h1 class="h2 fw-bold">Registre Sortida</h1>
-          <p class="text-secondary mb-0">
-            Aquesta seccio queda preparada per una fase posterior. Camps previstos: numero registre, data, remitent, destinatari i motiu.
-          </p>
+  <div class="page-hero d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4 mb-4">
+    <div>
+      <p class="eyebrow mb-2">Registre Sortida</p>
+      <h1 class="display-title mb-2">Registres de sortida</h1>
+      <p class="text-secondary mb-0">Consulta, filtra i gestiona els registres de sortida.</p>
+    </div>
+    <div class="d-flex flex-column flex-sm-row gap-2">
+      <a class="btn btn-light action-button" href="{{ url_for('output_registry.export_xlsx') }}{% if pagination_query %}?{{ pagination_query }}{% endif %}">Exportar Excel</a>
+      <a class="btn btn-primary action-button" href="{{ url_for('output_registry.create') }}">Nou registre</a>
+    </div>
+  </div>
+
+  <div class="filter-panel card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+        <div>
+          <h2 class="h5 fw-bold mb-1">Filtres</h2>
+          <p class="text-secondary small mb-0">Refina el llistat sense perdre la paginacio.</p>
         </div>
       </div>
+      <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label" for="registry_code">Numero</label>
+          <input class="form-control" id="registry_code" name="registry_code" type="text" value="{{ filters.registry_code }}" placeholder="1/26">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="sender">Remitent</label>
+          <input class="form-control" id="sender" name="sender" type="text" value="{{ filters.sender }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="recipient">Destinatari</label>
+          <input class="form-control" id="recipient" name="recipient" type="text" value="{{ filters.recipient }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="reason">Motiu</label>
+          <input class="form-control" id="reason" name="reason" type="text" value="{{ filters.reason }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="status">Estat</label>
+          <select class="form-select" id="status" name="status">
+            <option value="active" {% if filters.status == 'active' %}selected{% endif %}>Actius</option>
+            <option value="cancelled" {% if filters.status == 'cancelled' %}selected{% endif %}>Anul.lats</option>
+            <option value="all" {% if filters.status == 'all' %}selected{% endif %}>Tots</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="date_from">Data des de</label>
+          <input class="form-control{% if filter_errors.get('date_from') %} is-invalid{% endif %}" id="date_from" name="date_from" type="date" value="{{ filters.date_from }}"{% if filter_errors.get('date_from') %} aria-invalid="true" aria-describedby="date-from-error"{% endif %}>
+          {% if filter_errors.get('date_from') %}
+            <div class="invalid-feedback" id="date-from-error">{{ filter_errors.date_from }}</div>
+          {% endif %}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="date_to">Data fins</label>
+          <input class="form-control{% if filter_errors.get('date_to') %} is-invalid{% endif %}" id="date_to" name="date_to" type="date" value="{{ filters.date_to }}"{% if filter_errors.get('date_to') %} aria-invalid="true" aria-describedby="date-to-error"{% endif %}>
+          {% if filter_errors.get('date_to') %}
+            <div class="invalid-feedback" id="date-to-error">{{ filter_errors.date_to }}</div>
+          {% endif %}
+        </div>
+        <div class="col-md-3 d-flex gap-2 justify-content-md-end">
+          <a class="btn btn-outline-secondary" href="{{ url_for('output_registry.index') }}">Netejar</a>
+          <button class="btn btn-primary" type="submit">Filtrar</button>
+        </div>
+      </form>
     </div>
+  </div>
+
+  <div class="registry-table-card card border-0 shadow-sm">
+    {% if registries %}
+      <div class="card-body border-bottom py-3 d-flex flex-column flex-md-row justify-content-between gap-2">
+        <p class="text-secondary mb-0">Mostrant {{ pagination.total }} registre{% if pagination.total != 1 %}s{% endif %}</p>
+        <p class="text-secondary small mb-0">Pagina {{ pagination.page }} de {{ pagination.pages }}</p>
+      </div>
+      <div class="table-responsive">
+        <table class="table registry-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Numero</th>
+              <th>Data</th>
+              <th>Estat</th>
+              <th>Remitent</th>
+              <th>Destinatari</th>
+              <th>Motiu</th>
+              <th class="text-end">Accions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for registry in registries %}
+              <tr>
+                <td><span class="registry-code-pill">{{ registry.registry_code }}</span></td>
+                <td class="text-nowrap">{{ registry.date.strftime('%d/%m/%Y') }}</td>
+                <td>
+                  {% if registry.is_cancelled %}
+                    <span class="status-badge status-cancelled">Anul.lat</span>
+                  {% else %}
+                    <span class="status-badge status-active">Actiu</span>
+                  {% endif %}
+                </td>
+                <td class="fw-medium">{{ registry.sender }}</td>
+                <td class="fw-medium">{{ registry.recipient }}</td>
+                <td class="text-secondary text-truncate entry-reason-cell">{{ registry.reason }}</td>
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-primary px-3" href="{{ url_for('output_registry.detail', registry_id=registry.id) }}">Veure</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if pagination.pages > 1 %}
+        <div class="card-body border-top">
+          <nav aria-label="Paginacio registres de sortida">
+            <ul class="pagination mb-0 justify-content-end">
+              <li class="page-item{% if not pagination.has_prev %} disabled{% endif %}">
+                <a class="page-link" href="{% if pagination.has_prev %}{{ url_for('output_registry.index', page=pagination.prev_num) }}{% if pagination_query %}&{{ pagination_query }}{% endif %}{% else %}#{% endif %}">Anterior</a>
+              </li>
+              {% for page_number in pagination.iter_pages(left_edge=1, left_current=1, right_current=2, right_edge=1) %}
+                {% if page_number %}
+                  <li class="page-item{% if page_number == pagination.page %} active{% endif %}">
+                    <a class="page-link" href="{{ url_for('output_registry.index', page=page_number) }}{% if pagination_query %}&{{ pagination_query }}{% endif %}">{{ page_number }}</a>
+                  </li>
+                {% else %}
+                  <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+              {% endfor %}
+              <li class="page-item{% if not pagination.has_next %} disabled{% endif %}">
+                <a class="page-link" href="{% if pagination.has_next %}{{ url_for('output_registry.index', page=pagination.next_num) }}{% if pagination_query %}&{{ pagination_query }}{% endif %}{% else %}#{% endif %}">Seguent</a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="card-body p-4">
+        <p class="text-secondary mb-0 text-center py-4">
+          No hi ha registres de sortida amb els filtres actuals.
+        </p>
+      </div>
+    {% endif %}
   </div>
 {% endblock %}
