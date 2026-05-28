@@ -1,25 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <defs>
-    <linearGradient id="cyanGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0284c7" />
-      <stop offset="100%" stop-color="#22d3ee" />
-    </linearGradient>
-
-    <linearGradient id="cyanGrad2" x1="100%" y1="100%" x2="0%" y2="0%">
-      <stop offset="0%" stop-color="#0284c7" />
-      <stop offset="100%" stop-color="#22d3ee" />
-    </linearGradient>
-  </defs>
-
-  <rect x="32" y="22" width="36" height="56" rx="6" fill="#86efac" />
-  <rect x="22" y="32" width="56" height="36" rx="6" fill="#86efac" />
-
-  <path d="M 38 14 H 62 V 28 A 10 10 0 0 0 72 38 H 82 V 62 H 72 A 34 34 0 0 1 38 28 Z"
-        fill="url(#cyanGrad1)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
-
-  <path d="M 62 86 H 38 V 72 A 10 10 0 0 0 28 62 H 18 V 38 H 28 A 34 34 0 0 1 62 72 Z"
-        fill="url(#cyanGrad2)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
-
-  <path d="M 77 28 L 98 50 L 77 72 Z" fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
-  <path d="M 23 28 L 2 50 L 23 72 Z" fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 65">
+  <g fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 60 V12 H30 V60" />
+    <path d="M8 12 V5 M18 12 V5 M28 12 V5" />
+    <path d="M5 5 H30" />
+    <path d="M10 48 H25" />
+    <path d="M30 40 H60" />
+    <path d="M30 22 H60" />
+    <path d="M30 32 H60" />
+    <path d="M38 40 V58 M48 40 V58 M58 40 V58" />
+    <path d="M60 60 V12 H95 V60" />
+    <path d="M3 62 H97" />
+    <path d="M65 47 H88" stroke-width="3" />
+    <path d="M67 55 H85" />
+    <path d="M65 58 H88" />
+  </g>
 </svg>
