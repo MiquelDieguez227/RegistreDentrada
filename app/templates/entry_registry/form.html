@@ -25,16 +25,16 @@
               </div>
               <div class="col-12">
                 <label class="form-label" for="sender">Remitent</label>
-                <input class="form-control{% if errors.get('sender') %} is-invalid{% endif %}" id="sender" name="sender" type="text" value="{{ form_data.sender }}" maxlength="255">
+                <input class="form-control{% if errors.get('sender') %} is-invalid{% endif %}" id="sender" name="sender" type="text" value="{{ form_data.sender }}" maxlength="255"{% if errors.get('sender') %} aria-invalid="true" aria-describedby="sender-error"{% endif %}>
                 {% if errors.get('sender') %}
-                  <div class="invalid-feedback">{{ errors.sender }}</div>
+                  <div class="invalid-feedback" id="sender-error">{{ errors.sender }}</div>
                 {% endif %}
               </div>
               <div class="col-12">
                 <label class="form-label" for="reason">Motiu</label>
-                <textarea class="form-control{% if errors.get('reason') %} is-invalid{% endif %}" id="reason" name="reason" rows="5" maxlength="{{ max_reason_length }}">{{ form_data.reason }}</textarea>
+                <textarea class="form-control{% if errors.get('reason') %} is-invalid{% endif %}" id="reason" name="reason" rows="5" maxlength="{{ max_reason_length }}"{% if errors.get('reason') %} aria-invalid="true" aria-describedby="reason-error"{% endif %}>{{ form_data.reason }}</textarea>
                 {% if errors.get('reason') %}
-                  <div class="invalid-feedback">{{ errors.reason }}</div>
+                  <div class="invalid-feedback" id="reason-error">{{ errors.reason }}</div>
                 {% endif %}
               </div>
             </div>

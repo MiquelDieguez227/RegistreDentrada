@@ -117,7 +117,7 @@
               <p class="text-secondary">Aquesta accio no eliminara el registre, pero quedara marcat com anul.lat i el numero no es reutilitzara.</p>
               <div>
                 <label class="form-label" for="cancellation_reason">Motiu de l'anul.lacio</label>
-                <textarea class="form-control" id="cancellation_reason" name="cancellation_reason" rows="4" maxlength="{{ max_cancellation_reason_length }}" aria-describedby="cancellationReasonFeedback"></textarea>
+                <textarea class="form-control" id="cancellation_reason" name="cancellation_reason" rows="4" maxlength="{{ max_cancellation_reason_length }}" aria-describedby="cancellationReasonFeedback" aria-invalid="false"></textarea>
                 <div class="invalid-feedback" id="cancellationReasonFeedback">El motiu de l'anul.lacio ha de tenir entre 3 i {{ max_cancellation_reason_length }} caracters.</div>
               </div>
             </div>
@@ -141,6 +141,7 @@
         const length = cancellationReason.value.trim().length;
         const isValid = length >= 3 && length <= {{ max_cancellation_reason_length }};
         cancellationReason.classList.toggle("is-invalid", !isValid);
+        cancellationReason.setAttribute("aria-invalid", isValid ? "false" : "true");
 
         if (!isValid) {
           event.preventDefault();

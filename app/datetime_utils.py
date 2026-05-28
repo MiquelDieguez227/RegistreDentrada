@@ -1,4 +1,4 @@
-from datetime import UTC
+from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 
@@ -13,6 +13,13 @@ def as_local_datetime(value, timezone_name=DEFAULT_TIMEZONE):
         value = value.replace(tzinfo=UTC)
 
     return value.astimezone(ZoneInfo(timezone_name))
+
+
+def local_today(timezone_name=DEFAULT_TIMEZONE, now=None):
+    if now is None:
+        now = datetime.now(UTC)
+
+    return as_local_datetime(now, timezone_name).date()
 
 
 def format_local_datetime(value, timezone_name=DEFAULT_TIMEZONE):

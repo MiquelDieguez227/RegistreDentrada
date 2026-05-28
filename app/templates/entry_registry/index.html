@@ -46,16 +46,16 @@
         </div>
         <div class="col-md-3">
           <label class="form-label" for="date_from">Data des de</label>
-          <input class="form-control{% if filter_errors.get('date_from') %} is-invalid{% endif %}" id="date_from" name="date_from" type="date" value="{{ filters.date_from }}">
+          <input class="form-control{% if filter_errors.get('date_from') %} is-invalid{% endif %}" id="date_from" name="date_from" type="date" value="{{ filters.date_from }}"{% if filter_errors.get('date_from') %} aria-invalid="true" aria-describedby="date-from-error"{% endif %}>
           {% if filter_errors.get('date_from') %}
-            <div class="invalid-feedback">{{ filter_errors.date_from }}</div>
+            <div class="invalid-feedback" id="date-from-error">{{ filter_errors.date_from }}</div>
           {% endif %}
         </div>
         <div class="col-md-3">
           <label class="form-label" for="date_to">Data fins</label>
-          <input class="form-control{% if filter_errors.get('date_to') %} is-invalid{% endif %}" id="date_to" name="date_to" type="date" value="{{ filters.date_to }}">
+          <input class="form-control{% if filter_errors.get('date_to') %} is-invalid{% endif %}" id="date_to" name="date_to" type="date" value="{{ filters.date_to }}"{% if filter_errors.get('date_to') %} aria-invalid="true" aria-describedby="date-to-error"{% endif %}>
           {% if filter_errors.get('date_to') %}
-            <div class="invalid-feedback">{{ filter_errors.date_to }}</div>
+            <div class="invalid-feedback" id="date-to-error">{{ filter_errors.date_to }}</div>
           {% endif %}
         </div>
         <div class="col-md-6 d-flex gap-2 justify-content-md-end">

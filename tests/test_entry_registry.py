@@ -3,6 +3,8 @@ from io import BytesIO
 
 from openpyxl import load_workbook
 
+from app.datetime_utils import local_today
+from app.entry_registry import routes as entry_registry_routes
 from app.extensions import db
 from app.models import EntryRegistry, EntryRegistryCounter
 
@@ -26,7 +28,7 @@ def test_home_and_registry_pages_load(client):
 
 
 def test_create_entry_assigns_sequential_registry_numbers(client, app):
-    year = date.today().year % 100
+    year = local_today().year % 100
 
     first_response = create_entry(client, "Ajuntament", "Primera entrada")
     second_response = create_entry(client, "Consell", "Segona entrada")
@@ -44,8 +46,9 @@ def test_create_entry_assigns_sequential_registry_numbers(client, app):
 
 
 def test_new_entry_form_previews_next_number_and_today(client, app):
-    year = date.today().year % 100
-    today = date.today().strftime("%d/%m/%Y")
+    today = local_today()
+    year = today.year % 100
+    formatted_today = today.strftime("%d/%m/%Y")
 
     create_entry(client, "Ajuntament", "Primera entrada")
 
@@ -53,11 +56,42 @@ def test_new_entry_form_previews_next_number_and_today(client, app):
 
     assert response.status_code == 200
     assert f"2/{year:02d}".encode() in response.data
-    assert today.encode() in response.data
+    assert formatted_today.encode() in response.data
     assert b"readonly" in response.data
     assert b"csrf_token" in response.data
     assert b"novalidate" in response.data
     assert b'maxlength="2000"' in response.data
+
+
+def test_new_entry_form_previews_configured_local_date(client, monkeypatch):
+    local_date = date(2027, 1, 1)
+    monkeypatch.setattr(entry_registry_routes, "local_today", lambda timezone_name: local_date)
+
+    response = client.get("/registres/entrada/nou")
+
+    assert response.status_code == 200
+    assert b"1/27" in response.data
+    assert b"01/01/2027" in response.data
+
+
+def test_create_entry_uses_configured_local_date_for_number_and_date(client, app, monkeypatch):
+    local_date = date(2027, 1, 1)
+    monkeypatch.setattr(entry_registry_routes, "local_today", lambda timezone_name: local_date)
+
+    response = create_entry(client, "Ajuntament", "Entrada en canvi d'any")
+
+    assert response.status_code == 200
+    assert b"1/27" in response.data
+    assert b"01/01/2027" in response.data
+
+    with app.app_context():
+        entry = EntryRegistry.query.one()
+        counter = db.session.get(EntryRegistryCounter, 27)
+
+        assert entry.date == local_date
+        assert entry.year == 27
+        assert entry.registry_code == "1/27"
+        assert counter.current_number == 1
 
 
 def test_create_entry_validates_sender_and_reason_lengths(client, app):
@@ -68,6 +102,8 @@ def test_create_entry_validates_sender_and_reason_lengths(client, app):
 
     assert response.status_code == 200
     assert b"El remitent ha de tenir com a minim 2 caracters." in response.data
+    assert b'aria-invalid="true"' in response.data
+    assert b'aria-describedby="sender-error"' in response.data
 
     response = client.post(
         "/registres/entrada/nou",
@@ -90,7 +126,7 @@ def test_create_entry_validates_sender_and_reason_lengths(client, app):
 
 
 def test_edit_entry_keeps_registry_number_and_date(client, app):
-    year = date.today().year % 100
+    year = local_today().year % 100
 
     create_entry(client, "Ajuntament", "Motiu original")
 
@@ -170,7 +206,7 @@ def test_detail_page_has_print_button_and_cancellation_modal(client, app):
 
 
 def test_filters_by_registry_code_sender_reason_and_date(client, app):
-    today = date.today()
+    today = local_today()
     yesterday = today - timedelta(days=1)
     tomorrow = today + timedelta(days=1)
 
@@ -196,7 +232,7 @@ def test_filters_by_registry_code_sender_reason_and_date(client, app):
 
 
 def test_filter_dates_validate_start_before_end(client):
-    today = date.today()
+    today = local_today()
     yesterday = today - timedelta(days=1)
 
     create_entry(client, "Ajuntament", "Obres carrer Major")
@@ -223,7 +259,7 @@ def test_registry_index_is_paginated(client):
 
 
 def test_export_csv_respects_filters_and_default_active_status(client, app):
-    year = date.today().year % 100
+    year = local_today().year % 100
 
     create_entry(client, "Ajuntament", "Obres carrer Major")
     create_entry(client, "Consell", "Subvencio cultura")
@@ -255,7 +291,7 @@ def test_export_csv_respects_filters_and_default_active_status(client, app):
 
 
 def test_export_xlsx_respects_filters_and_formats_registry_number_as_text(client):
-    year = date.today().year % 100
+    year = local_today().year % 100
 
     create_entry(client, "Ajuntament", "Obres carrer Major")
     create_entry(client, "Consell", "Subvencio cultura")

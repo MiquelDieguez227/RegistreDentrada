@@ -1,5 +1,5 @@
 import csv
-from datetime import UTC, date, datetime
+from datetime import date
 from io import BytesIO, StringIO
 from urllib.parse import urlencode
 
@@ -10,7 +10,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
-from app.datetime_utils import format_local_datetime, format_local_time
+from app.datetime_utils import format_local_datetime, format_local_time, local_today
 from app.models import EntryRegistry, EntryRegistryCounter, utc_now
 
 
@@ -21,6 +21,17 @@ MIN_REASON_LENGTH = 3
 MAX_REASON_LENGTH = 2000
 MIN_CANCELLATION_REASON_LENGTH = 3
 MAX_CANCELLATION_REASON_LENGTH = 1000
+EXPORT_HEADERS = [
+    "Numero",
+    "Data",
+    "Estat",
+    "Remitent",
+    "Motiu",
+    "Hora creacio",
+    "Modificat",
+    "Anul.lat",
+    "Motiu anul.lacio",
+]
 
 
 entry_registry_bp = Blueprint(
@@ -59,33 +70,9 @@ def export_csv():
     output = StringIO()
     writer = csv.writer(output, delimiter=";", lineterminator="\n")
 
-    writer.writerow(
-        [
-            "Numero",
-            "Data",
-            "Estat",
-            "Remitent",
-            "Motiu",
-            "Hora creacio",
-            "Modificat",
-            "Anul.lat",
-            "Motiu anul.lacio",
-        ]
-    )
+    writer.writerow(EXPORT_HEADERS)
     for entry in registries:
-        writer.writerow(
-            [
-                f'="{entry.registry_code}"',
-                entry.date.strftime("%d/%m/%Y"),
-                "Anul.lat" if entry.is_cancelled else "Actiu",
-                entry.sender,
-                entry.reason,
-                format_local_time(entry.created_at, timezone_name),
-                format_local_datetime(entry.updated_at, timezone_name),
-                format_local_datetime(entry.cancelled_at, timezone_name),
-                entry.cancellation_reason or "",
-            ]
-        )
+        writer.writerow(_get_entry_registry_export_row(entry, timezone_name, formula_safe_registry_code=True))
 
     return Response(
         "\ufeff" + output.getvalue(),
@@ -102,36 +89,13 @@ def export_xlsx():
     workbook = Workbook()
     worksheet = workbook.active
     worksheet.title = "Registres entrada"
-    headers = [
-        "Numero",
-        "Data",
-        "Estat",
-        "Remitent",
-        "Motiu",
-        "Hora creacio",
-        "Modificat",
-        "Anul.lat",
-        "Motiu anul.lacio",
-    ]
-    worksheet.append(headers)
+    worksheet.append(EXPORT_HEADERS)
 
     for cell in worksheet[1]:
         cell.font = Font(bold=True)
 
     for entry in registries:
-        worksheet.append(
-            [
-                entry.registry_code,
-                entry.date.strftime("%d/%m/%Y"),
-                "Anul.lat" if entry.is_cancelled else "Actiu",
-                entry.sender,
-                entry.reason,
-                format_local_time(entry.created_at, timezone_name),
-                format_local_datetime(entry.updated_at, timezone_name),
-                format_local_datetime(entry.cancelled_at, timezone_name),
-                entry.cancellation_reason or "",
-            ]
-        )
+        worksheet.append(_get_entry_registry_export_row(entry, timezone_name))
 
     worksheet.freeze_panes = "A2"
     worksheet.auto_filter.ref = worksheet.dimensions
@@ -158,19 +122,21 @@ def export_xlsx():
 def create():
     form_data = {"sender": "", "reason": ""}
     errors = {}
-    preview_registry_code, preview_date = _get_entry_registry_preview()
+    timezone_name = current_app.config["APP_TIMEZONE"]
+    preview_registry_code, preview_date = _get_entry_registry_preview(timezone_name)
 
     if request.method == "POST":
         form_data, errors = _validate_entry_registry_form(request.form)
         if not errors:
+            registry_date = local_today(timezone_name)
             entry = EntryRegistry(
-                date=date.today(),
+                date=registry_date,
                 sender=form_data["sender"],
                 reason=form_data["reason"],
             )
 
             try:
-                _assign_next_entry_registry_number(entry)
+                _assign_next_entry_registry_number(entry, registry_date)
                 db.session.add(entry)
                 db.session.commit()
             except SQLAlchemyError:
@@ -334,6 +300,22 @@ def _get_filtered_entry_registry_query(filters):
     )
 
 
+def _get_entry_registry_export_row(entry, timezone_name, formula_safe_registry_code=False):
+    registry_code = f'="{entry.registry_code}"' if formula_safe_registry_code else entry.registry_code
+
+    return [
+        registry_code,
+        entry.date.strftime("%d/%m/%Y"),
+        "Anul.lat" if entry.is_cancelled else "Actiu",
+        entry.sender,
+        entry.reason,
+        format_local_time(entry.created_at, timezone_name),
+        format_local_datetime(entry.updated_at, timezone_name),
+        format_local_datetime(entry.cancelled_at, timezone_name),
+        entry.cancellation_reason or "",
+    ]
+
+
 def _validate_entry_registry_form(form):
     form_data = {
         "sender": form.get("sender", "").strip(),
@@ -368,8 +350,8 @@ def _validate_cancellation_reason(cancellation_reason):
     return None
 
 
-def _assign_next_entry_registry_number(entry):
-    year = date.today().year % 100
+def _assign_next_entry_registry_number(entry, registry_date):
+    year = registry_date.year % 100
     if db.session.get_bind().dialect.name == "postgresql":
         number = _assign_next_postgresql_number(year)
     else:
@@ -381,7 +363,7 @@ def _assign_next_entry_registry_number(entry):
 
 
 def _assign_next_postgresql_number(year):
-    now = datetime.now(UTC).replace(tzinfo=None)
+    now = utc_now()
     stmt = (
         insert(EntryRegistryCounter)
         .values(year=year, current_number=1, updated_at=now)
@@ -408,8 +390,8 @@ def _assign_next_generic_number(year):
     return counter.current_number
 
 
-def _get_entry_registry_preview():
-    today = date.today()
+def _get_entry_registry_preview(timezone_name):
+    today = local_today(timezone_name)
     year = today.year % 100
     counter = db.session.get(EntryRegistryCounter, year)
     next_number = 1 if counter is None else counter.current_number + 1
