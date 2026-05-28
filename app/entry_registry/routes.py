@@ -3,9 +3,9 @@ from datetime import date
 from io import BytesIO, StringIO
 from urllib.parse import urlencode
 
-from flask import Blueprint, Response, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, current_app, flash, redirect, render_template, request, stream_with_context, url_for
 from openpyxl import Workbook
-from openpyxl.styles import Font
+from openpyxl.cell import WriteOnlyCell
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -15,6 +15,7 @@ from app.models import EntryRegistry, EntryRegistryCounter, utc_now
 
 
 PER_PAGE = 25
+EXPORT_BATCH_SIZE = 500
 MIN_SENDER_LENGTH = 2
 MAX_SENDER_LENGTH = 255
 MIN_REASON_LENGTH = 3
@@ -65,17 +66,26 @@ def index():
 @entry_registry_bp.get("/exportar.csv")
 def export_csv():
     filters, _filter_errors = _get_entry_registry_filters(request.args)
-    registries = _get_filtered_entry_registry_query(filters).all()
     timezone_name = current_app.config["APP_TIMEZONE"]
-    output = StringIO()
-    writer = csv.writer(output, delimiter=";", lineterminator="\n")
+    query = _get_filtered_entry_registry_query(filters).yield_per(EXPORT_BATCH_SIZE)
 
-    writer.writerow(EXPORT_HEADERS)
-    for entry in registries:
-        writer.writerow(_get_entry_registry_export_row(entry, timezone_name, formula_safe_registry_code=True))
+    def generate():
+        output = StringIO()
+        writer = csv.writer(output, delimiter=";", lineterminator="\n")
+        output.write("\ufeff")
+        writer.writerow(EXPORT_HEADERS)
+        yield output.getvalue()
+        output.seek(0)
+        output.truncate(0)
+
+        for entry in query:
+            writer.writerow(_get_entry_registry_export_row(entry, timezone_name, formula_safe_registry_code=True))
+            yield output.getvalue()
+            output.seek(0)
+            output.truncate(0)
 
     return Response(
-        "\ufeff" + output.getvalue(),
+        stream_with_context(generate()),
         mimetype="text/csv",
         headers={"Content-Disposition": "attachment; filename=registres_entrada.csv"},
     )
@@ -84,28 +94,16 @@ def export_csv():
 @entry_registry_bp.get("/exportar.xlsx")
 def export_xlsx():
     filters, _filter_errors = _get_entry_registry_filters(request.args)
-    registries = _get_filtered_entry_registry_query(filters).all()
+    query = _get_filtered_entry_registry_query(filters).yield_per(EXPORT_BATCH_SIZE)
     timezone_name = current_app.config["APP_TIMEZONE"]
-    workbook = Workbook()
-    worksheet = workbook.active
-    worksheet.title = "Registres entrada"
+    workbook = Workbook(write_only=True)
+    worksheet = workbook.create_sheet(title="Registres entrada")
     worksheet.append(EXPORT_HEADERS)
-
-    for cell in worksheet[1]:
-        cell.font = Font(bold=True)
-
-    for entry in registries:
-        worksheet.append(_get_entry_registry_export_row(entry, timezone_name))
-
-    worksheet.freeze_panes = "A2"
-    worksheet.auto_filter.ref = worksheet.dimensions
-    column_widths = [14, 12, 12, 28, 38, 14, 18, 18, 32]
-    for index, width in enumerate(column_widths, start=1):
-        letter = worksheet.cell(row=1, column=index).column_letter
-        worksheet.column_dimensions[letter].width = width
-
-    for cell in worksheet["A"]:
-        cell.number_format = "@"
+    for entry in query:
+        row = _get_entry_registry_export_row(entry, timezone_name)
+        registry_cell = WriteOnlyCell(worksheet, value=row[0])
+        registry_cell.number_format = "@"
+        worksheet.append([registry_cell, *row[1:]])
 
     output = BytesIO()
     workbook.save(output)

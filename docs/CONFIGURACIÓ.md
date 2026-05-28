@@ -209,3 +209,26 @@ Crear i aplicar migracio:
 flask db migrate -m "descripcio del canvi"
 flask db upgrade
 ```
+
+## Desplegament a produccio (resum)
+
+Per desplegar en produccio, cal activar configuracio estricta i un servidor WSGI.
+
+Variables minimes obligatories:
+
+```text
+FLASK_CONFIG=production
+SECRET_KEY=<clau-secreta-llarga-i-aleatoria>
+DATABASE_URL=postgresql+psycopg://usuari:password@host:5432/nom_bd
+APP_TIMEZONE=Europe/Madrid
+```
+
+En mode `production`, l'aplicacio falla a l'arrencada si `SECRET_KEY` no esta definida correctament o si falta `DATABASE_URL`.
+
+Exemple d'arrencada amb Gunicorn (Linux):
+
+```bash
+gunicorn -w 3 -k gthread --threads 4 -b 0.0.0.0:8000 "run:app"
+```
+
+Despres, posar Nginx (o equivalent) al davant com a reverse proxy i mantenir `flask run` nomes per desenvolupament local.

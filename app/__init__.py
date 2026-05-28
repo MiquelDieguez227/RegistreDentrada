@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask
 
 from config import Config
@@ -8,6 +10,15 @@ from app.extensions import csrf, db, migrate
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
+
+    if app.config.get("REQUIRE_STRICT_ENV"):
+        database_url = os.getenv("DATABASE_URL", "").strip()
+        secret_key = (app.config.get("SECRET_KEY") or "").strip()
+
+        if not database_url:
+            raise RuntimeError("DATABASE_URL es obligatoria en entorn de produccio.")
+        if not secret_key or secret_key == "dev-secret-key":
+            raise RuntimeError("SECRET_KEY valida i no per defecte es obligatoria en produccio.")
 
     csrf.init_app(app)
     db.init_app(app)
