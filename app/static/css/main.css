@@ -270,6 +270,261 @@ body {
   padding: 1rem !important;
 }
 
+.registry-flat-page {
+  background:
+    linear-gradient(180deg, #eef6fb 0, #f5f7f6 15rem, #f5f7f6 100%);
+  color: #203139;
+  font-family: Roboto, "Segoe UI", Tahoma, sans-serif;
+}
+
+.registry-flat-page .app-navbar {
+  background: #fff;
+  border-bottom: 1px solid #dce5e2;
+  backdrop-filter: none;
+}
+
+.registry-flat-page main {
+  padding-top: 2.25rem !important;
+}
+
+.registry-flat-theme {
+  --entry-accent: #4b93c9;
+  --entry-accent-soft: #d9edf7;
+  --entry-blue: #0f3d5c;
+  --entry-ink: #17313b;
+  --entry-line: #dce5e2;
+  --entry-muted: #66787f;
+  --entry-soft: #edf5f8;
+}
+
+.registry-flat-theme .page-hero,
+.registry-flat-theme .detail-hero {
+  background:
+    linear-gradient(90deg, rgba(75, 147, 201, 0.1) 0, rgba(75, 147, 201, 0.03) 11rem, #fff 28rem);
+  border: 1px solid var(--entry-line);
+  border-left: 5px solid var(--entry-accent);
+  border-radius: 0.2rem;
+  box-shadow: none;
+  padding: 1.25rem 1.5rem;
+}
+
+.registry-flat-theme .detail-hero {
+  margin-bottom: 1.25rem !important;
+}
+
+.registry-flat-theme .eyebrow,
+.registry-flat-theme .text-uppercase.text-secondary.fw-semibold.small {
+  color: var(--entry-muted) !important;
+  font-size: 0.75rem;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.registry-flat-theme .display-title,
+.registry-flat-theme h1,
+.registry-flat-theme h2 {
+  color: var(--entry-ink);
+}
+
+.registry-flat-theme .display-title,
+.registry-flat-theme .h2 {
+  font-family: Kanit, Roboto, "Segoe UI", sans-serif;
+  font-weight: 500 !important;
+  letter-spacing: 0;
+}
+
+.registry-flat-theme .display-title {
+  font-size: clamp(1.65rem, 2.5vw, 2.05rem);
+}
+
+.registry-flat-theme .page-hero .display-title,
+.registry-flat-theme .detail-hero .display-title {
+  color: var(--entry-blue);
+}
+
+.registry-flat-theme .card,
+.registry-flat-theme .filter-panel,
+.registry-flat-theme .registry-table-card,
+.registry-flat-theme .detail-card {
+  background: #fff;
+  border: 1px solid var(--entry-line) !important;
+  border-radius: 0.2rem;
+  box-shadow: none !important;
+}
+
+.registry-flat-theme .filter-panel,
+.registry-flat-theme .registry-table-card,
+.registry-flat-theme .detail-card {
+  border-top-color: var(--entry-accent-soft) !important;
+}
+
+.registry-flat-theme .card-body {
+  padding: 1.35rem !important;
+}
+
+.registry-flat-theme .filter-panel .card-body {
+  padding: 1.25rem !important;
+}
+
+.registry-flat-theme .filter-panel .form-label,
+.registry-flat-theme .form-label,
+.registry-flat-theme .detail-label {
+  color: #315c70;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.registry-flat-theme .form-control,
+.registry-flat-theme .form-select,
+.registry-flat-theme .filter-panel .form-control,
+.registry-flat-theme .filter-panel .form-select {
+  border-color: #cad7d4;
+  border-radius: 0.15rem;
+  color: var(--entry-ink);
+}
+
+.registry-flat-theme .form-control:focus,
+.registry-flat-theme .form-select:focus {
+  border-color: var(--entry-accent);
+  box-shadow: 0 0 0 0.15rem rgba(75, 147, 201, 0.18);
+}
+
+.registry-flat-theme .btn {
+  border-radius: 0.15rem;
+  font-weight: 500;
+}
+
+.registry-flat-theme .btn-primary {
+  background: #256f9f;
+  border-color: #256f9f;
+}
+
+.registry-flat-theme .btn-primary:hover,
+.registry-flat-theme .btn-primary:focus-visible {
+  background: var(--entry-blue);
+  border-color: var(--entry-blue);
+}
+
+.registry-flat-theme .btn-light,
+.registry-flat-theme .btn-outline-secondary,
+.registry-flat-theme .btn-outline-primary {
+  background: #fff;
+  border-color: #b9c8c6;
+  color: var(--entry-blue);
+}
+
+.registry-flat-theme .btn-light:hover,
+.registry-flat-theme .btn-outline-secondary:hover,
+.registry-flat-theme .btn-outline-primary:hover,
+.registry-flat-theme .btn-outline-secondary:focus-visible,
+.registry-flat-theme .btn-outline-primary:focus-visible {
+  background: var(--entry-soft);
+  border-color: var(--entry-accent);
+  color: #0b314b;
+}
+
+.registry-flat-theme .registry-table thead th {
+  background: #eef7fb;
+  border-bottom: 1px solid var(--entry-line);
+  color: #315c70;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.registry-flat-theme .registry-table tbody td {
+  border-color: #e5ecea;
+  color: #263b42;
+}
+
+.registry-flat-theme .registry-table tbody tr:hover {
+  background: #f6fbfd;
+}
+
+.registry-flat-theme .registry-code-pill {
+  background: #edf7fc;
+  border: 1px solid #bddbea;
+  border-radius: 0.15rem;
+  color: var(--entry-blue);
+  font-weight: 700;
+}
+
+.registry-flat-theme .status-badge {
+  border: 1px solid transparent;
+  border-radius: 0.15rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.55rem;
+}
+
+.registry-flat-theme .status-active {
+  background: #eef6ea;
+  border-color: #c7dfbd;
+  color: #3f6f2d;
+}
+
+.registry-flat-theme .status-cancelled {
+  background: #fbefed;
+  border-color: #ecc9c4;
+  color: #9a3412;
+}
+
+.registry-flat-theme .detail-grid {
+  gap: 0;
+  border: 1px solid #cfe1ea;
+  border-bottom: 0;
+}
+
+.registry-flat-theme .detail-item {
+  background: #fff;
+  border: 0;
+  border-bottom: 1px solid var(--entry-line);
+  border-radius: 0;
+  padding: 0.95rem 1rem;
+}
+
+.registry-flat-theme .detail-item:nth-child(odd):not(.detail-item-wide) {
+  border-right: 1px solid var(--entry-line);
+}
+
+.registry-flat-theme .detail-value {
+  font-weight: 500;
+}
+
+.registry-flat-theme .timeline-dot {
+  background: var(--entry-accent);
+  border-color: var(--entry-accent-soft);
+}
+
+.registry-flat-theme .timeline-dot-danger {
+  background: #b42318;
+  border-color: #fbefed;
+}
+
+.registry-flat-theme .cancellation-note {
+  background: #fff8f6;
+  border-color: #ecc9c4;
+  border-radius: 0.2rem;
+}
+
+.registry-flat-theme .cancel-card {
+  border-color: #ecc9c4 !important;
+}
+
+.registry-flat-theme .pagination .page-link {
+  border-color: #cad7d4;
+  color: var(--entry-blue);
+}
+
+.registry-flat-theme .pagination .active .page-link {
+  background: #256f9f;
+  border-color: #256f9f;
+  color: #fff;
+}
+
 @media (max-width: 767.98px) {
   .detail-grid {
     grid-template-columns: 1fr;
@@ -279,6 +534,15 @@ body {
   .detail-hero {
     border-radius: 0.75rem;
     padding: 1.25rem;
+  }
+
+  .registry-flat-theme .page-hero,
+  .registry-flat-theme .detail-hero {
+    border-radius: 0.2rem;
+  }
+
+  .registry-flat-theme .detail-item:nth-child(odd):not(.detail-item-wide) {
+    border-right: 0;
   }
 }
 

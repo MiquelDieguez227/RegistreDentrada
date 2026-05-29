@@ -2,7 +2,10 @@
 
 {% block title %}Registre {{ registry.registry_code }}{% endblock %}
 
+{% block body_class %}registry-flat-page{% endblock %}
+
 {% block content %}
+  <div class="registry-flat-theme">
   <div class="detail-hero d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4 mb-4">
     <div>
       <p class="eyebrow mb-2">Registre Sortida</p>
@@ -133,6 +136,7 @@
       </div>
     </div>
   {% endif %}
+  </div>
 {% endblock %}
 
 {% block scripts %}
