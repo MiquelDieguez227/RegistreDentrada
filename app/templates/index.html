@@ -2,7 +2,10 @@
 
 {% block title %}Inici - Registre d'entrada i sortida{% endblock %}
 
+{% block body_class %}registry-flat-page home-flat-page{% endblock %}
+
 {% block content %}
+<div class="registry-flat-theme home-registry-landing">
 <div class="row justify-content-center mb-4">
   <div class="col-lg-8 text-center">
     <h1 class="display-6 fw-bold mb-3">Selecciona el tipus de registre</h1>
@@ -11,25 +14,26 @@
 
 <div class="row g-4 justify-content-center">
   <div class="col-md-5">
-      <a class="card choice-card h-100 text-decoration-none text-dark" href="{{ url_for('entry_registry.index') }}">
+      <a class="card choice-card home-choice-card h-100 text-decoration-none text-dark" href="{{ url_for('entry_registry.index') }}">
       <div class="card-body p-4">
-        <h2 class="h4 fw-bold">Registre Entrada</h2>
-        <p class="text-secondary mb-0">
-          Alta, consulta i gestio dels registres d'entrada.
-        </p>
+        <div>
+          <span class="home-choice-kicker">Entrada</span>
+          <h2 class="h4 fw-bold mb-2">Registre Entrada</h2>
+        </div>
       </div>
     </a>
   </div>
 
   <div class="col-md-5">
-      <a class="card choice-card h-100 text-decoration-none text-dark" href="{{ url_for('output_registry.index') }}">
+      <a class="card choice-card home-choice-card h-100 text-decoration-none text-dark" href="{{ url_for('output_registry.index') }}">
       <div class="card-body p-4">
-        <h2 class="h4 fw-bold">Registre Sortida</h2>
-        <p class="text-secondary mb-0">
-          Alta, consulta i gestio dels registres de sortida.
-        </p>
+        <div>
+          <span class="home-choice-kicker">Sortida</span>
+          <h2 class="h4 fw-bold mb-2">Registre Sortida</h2>
+        </div>
       </div>
     </a>
   </div>
+</div>
 </div>
 {% endblock %}
